@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS743 Assignment 4 - Complete Solutions</title>
+<style>
+:root{--fg:#1f2328;--bg:#fff;--panel:#f6f8fa;--line:#d0d7de;--accent:#0b5cad}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:28px 20px 64px;background:var(--bg);color:var(--fg);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+font-size:16px;line-height:1.65}
+main{max-width:860px;margin:0 auto}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .35em}
+h2{font-size:1.42rem;line-height:1.3;margin:1.8em 0 .5em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h3{font-size:1.14rem;line-height:1.35;margin:1.5em 0 .4em;color:var(--accent)}
+p{margin:.65em 0}strong{font-weight:600}
+ul,ol{margin:.6em 0;padding-left:1.5em}li{margin:.35em 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+font-size:.88em;background:var(--panel);padding:.12em .35em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;
+margin:1em 0;overflow-x:auto;-webkit-overflow-scrolling:touch;line-height:1.5}
+pre code{background:none;padding:0;font-size:13.5px;white-space:pre;overflow-wrap:normal}
+@media(max-width:600px){
+body{padding:18px 13px 48px;font-size:15px}
+h1{font-size:1.5rem}h2{font-size:1.25rem}h3{font-size:1.08rem}
+pre{padding:11px 12px;border-radius:6px}pre code{font-size:12px}
+ul,ol{padding-left:1.2em}}
+@media print{body{padding:0;font-size:11pt}pre{white-space:pre-wrap;overflow:visible}
+h1,h2,h3{break-after:avoid}pre,li,p{break-inside:avoid}}
+</style></head><body><main>
+<h1>CS743 Deep Learning — Assignment 4</h1>
+<h2>Complete Solutions + Full Study Guide</h2>
+<h3>Transformers and LLMs: Attention, Masking, Multi-Head, Positional Encoding, Blocks, Pretraining, Generation, Fine-Tuning, LoRA, RLHF/DPO</h3>
+<p>This document uses plain-text maths (no LaTeX) and fixed-width blocks for shapes/matrices, so it renders correctly in any Markdown viewer on PC or mobile. Every numerical answer was independently computed and checked.</p>
+<p><strong>How to use:</strong> read Part 1 first (concepts and formulas), then match your work against Part 2 question by question. The assignment also asks for a 2–4 sentence personal reflection after each question; short reflection prompts are included for you to adapt into your own words.</p>
+<hr>
+<h1>Part 1 — Core Theory for Transformers and LLMs</h1>
+<h2>1.1 Tensor shapes (the language of this assignment)</h2>
+<p>For one sequence of T tokens with model dimension d:</p>
+<pre><code>
+X              : T x d            each ROW is one token's vector
+batch of B     : B x T x d
+WQ, WK         : d x d_k          projections
+WV             : d x d_v
+Q = X WQ       : T x d_k
+K = X WK       : T x d_k
+V = X WV       : T x d_v
+scores Q K^T   : T x T            entry (i,j) compares query i with key j
+A = softmax    : T x T            each ROW sums to 1
+AV             : T x d_v
+WO             : d_v x d          output projection back to model dimension
+</code></pre>
+<p>Attention is <strong>row-wise</strong>: for output position i, weights are normalised across all keys j.</p>
+<h2>1.2 Scaled dot-product attention</h2>
+<pre><code>
+score(i,j) = (q_i . k_j) / sqrt(d_k)
+A(i,:)     = softmax_j( score(i,:) )
+y_i        = sum_j A(i,j) * v_j
+</code></pre>
+<ul><li>Dot product measures similarity between query and key.</li><li>Dividing by sqrt(d_k) keeps the variance of scores ~O(1); without it, large d_k makes the</li></ul>
+<p>softmax saturate (near one-hot, gradients vanish).</p>
+<ul><li>Softmax is monotone: a larger score gives a larger weight.</li><li>Output is a <strong>convex combination</strong> of value vectors (weights non-negative, sum to 1), so each</li></ul>
+<p>output lies inside the convex hull of the values.</p>
+<h2>1.3 Types of attention</h2>
+<pre><code>
+Self-attention      : Q, K, V all come from the same sequence.
+Cross-attention     : Q from the decoder/target, K and V from the encoder/source.
+Bidirectional       : every position may attend to every position (encoder).
+Causal (masked)     : position i may attend only to positions j &lt;= i (autoregressive decoder).
+Padding mask        : real tokens may not attend to padding positions.
+</code></pre>
+<p>Additive mask convention: add 0 to allowed logits and -infinity to disallowed logits BEFORE softmax. Then exp(-inf)=0, so disallowed positions get exactly zero probability, and the remaining probabilities still sum to 1.</p>
+<h2>1.4 Multi-head attention</h2>
+<p>With h heads and model dimension d:</p>
+<pre><code>
+d_k = d_v = d / h
+each head:  Q_h, K_h, V_h : T x (d/h)
+scores per head          : T x T
+outputs concatenated     : T x (h * d/h) = T x d
+final projection WO      : d x d
+</code></pre>
+<p>Heads use different learned projections, so they can specialise: one head may track syntax, another coreference, another local adjacency, etc.</p>
+<p>Parameter count of the four dense matrices, each d x d plus bias:</p>
+<pre><code>
+weights 4 d^2 + biases 4 d
+</code></pre>
+<h2>1.5 Positional information</h2>
+<p>Self-attention is <strong>permutation equivariant</strong>: if you reorder tokens, the outputs are reordered the same way. It has no built-in notion of order. Positional information is therefore necessary.</p>
+<p>Sinusoidal encoding (d even, i = 0,1,...,d/2-1):</p>
+<pre><code>
+PE(p, 2i)   = sin( p / 10000^(2i/d) )
+PE(p, 2i+1) = cos( p / 10000^(2i/d) )
+</code></pre>
+<p>Different i give different frequencies: small i change fast, large i change slowly. This gives a multi-scale, unique code for position and smooth relative offsets.</p>
+<pre><code>
+Learned positional embedding : trainable table of shape (max_len x d); may not extrapolate.
+Fixed sinusoidal encoding    : no parameters, deterministic, can extrapolate in principle.
+</code></pre>
+<h2>1.6 Transformer block operations</h2>
+<pre><code>
+Residual:      r = u + f(u)          preserves information and gradients
+LayerNorm:     LN(r)_i = gamma_i * (r_i - mu) / sqrt(sigma^2 + eps) + beta_i
+               normalises ACROSS FEATURES for each token
+FFN:           f(x) = W2 * ReLU(W1 x + b1) + b2
+               applied POSITION-WISE (independently to each token)
+</code></pre>
+<ul><li>Attention is the only sublayer that <strong>mixes information across token positions</strong>.</li><li>FFN, ReLU and LayerNorm act independently per position; they do not mix tokens.</li><li>Residual connections keep shapes unchanged and preserve the token count.</li><li>eps avoids division by zero when the variance is tiny.</li></ul>
+<h2>1.7 Complexity of full attention</h2>
+<p>For T tokens, dimension d, h heads, attention matrices materialised:</p>
+<pre><code>
+score entries per head      : T x T
+entries over all heads      : h T^2
+arithmetic for scores + AV  : O(T^2 d)
+projections (Q,K,V,O)       : O(T d^2)
+memory for scores (2 bytes) : 2 h T^2 bytes
+</code></pre>
+<p>Doubling T quadruples the T^2 term. FlashAttention and blockwise/streaming methods avoid materialising the full T x T matrix and reduce memory to roughly O(T d) (or O(T) scores at a time), while keeping the same mathematical result.</p>
+<h2>1.8 Pretraining objectives</h2>
+<pre><code>
+Autoregressive (GPT):  p(x1,...,xT) = product_t p(x_t | x_&lt;t)
+                       causal mask; predicts every next token.
+Masked LM (BERT):      randomly mask a subset of input tokens; predict them from
+                       BIDIRECTIONAL context; loss only on masked positions.
+Seq2seq / span (T5):   corrupt input (remove spans); encoder reads corrupted input
+                       bidirectionally; decoder reconstructs the missing spans causally.
+</code></pre>
+<p>Model families:</p>
+<pre><code>
+BERT : encoder-only      -&gt; understanding, classification, retrieval
+GPT  : decoder-only      -&gt; generation, completion, in-context learning
+T5   : encoder-decoder   -&gt; translation, summarisation, text-to-text tasks
+</code></pre>
+<h2>1.9 Decoding and generation</h2>
+<pre><code>
+Greedy      : pick argmax token at each step (locally optimal, not globally optimal)
+Beam search : keep top b partial sequences, expand and prune (finds higher-probability sequences)
+Temperature : p_i(tau) = exp(z_i/tau) / sum_j exp(z_j/tau)
+              tau &lt; 1 sharper (more deterministic); tau &gt; 1 flatter (more random)
+              tau -&gt; 0 becomes one-hot argmax; tau -&gt; infinity becomes uniform
+Top-k       : keep the k highest-probability tokens, renormalise, sample
+Top-p       : keep the smallest set whose cumulative probability &gt;= p, renormalise, sample
+Repetition  : penalise logits of already-generated tokens
+</code></pre>
+<p>Probability of a sequence = product of conditional token probabilities. NLL = -ln(likelihood). Per-token loss = NLL / number of tokens. Teacher forcing feeds ground-truth previous tokens during training; at inference the model uses its own outputs (exposure bias).</p>
+<h2>1.10 KV cache</h2>
+<p>Without a cache, generating token t+1 recomputes keys and values for all previous t tokens. A KV cache stores past K and V so only the new token is processed. For L layers, T positions, model dimension d, and K,V each of total dimension d per layer-position:</p>
+<pre><code>
+scalar entries = 2 L T d
+</code></pre>
+<h2>1.11 Fine-tuning, adapters, LoRA, quantisation</h2>
+<pre><code>
+Full fine-tuning   : update all pretrained weights.
+PEFT               : freeze the base model, train a small number of new parameters.
+
+Adapter:  h' = h + U phi(D h),  D in R^(r x d), U in R^(d x r)
+          parameters (no bias) = r d + d r = 2 r d
+          r is the bottleneck width: small r = few parameters, limited capacity.
+
+LoRA:     Delta W = B A,  B in R^(dout x r), A in R^(r x din)
+          parameters = dout*r + r*din = r(din + dout)
+          full update = din*dout; LoRA restricts the update to rank &lt;= r.
+
+Quantisation: store weights in lower precision (e.g. 16 -&gt; 8 bits). It reduces memory and may
+speed up compute, but introduces approximation. It is different from LoRA, which adds a
+low-rank trainable update while the base stays frozen. QLoRA combines a quantised frozen base
+with trainable LoRA adapters.
+</code></pre>
+<h2>1.12 RLHF vs. DPO</h2>
+<pre><code>
+RLHF: (1) supervised fine-tuning on demonstrations;
+      (2) collect human preference pairs, train a reward model;
+      (3) optimise the policy with RL (e.g. PPO) against the reward,
+          with a KL penalty to a reference policy.
+
+DPO:  no explicit reward model and no RL loop. It directly optimises
+      L_DPO = -ln sigmoid( beta * [ ln(pi_theta(y+|x)/pi_ref(y+|x))
+                                  - ln(pi_theta(y-|x)/pi_ref(y-|x)) ] )
+      Increasing the preferred response's relative likelihood lowers the loss.
+</code></pre>
+<hr>
+<h1>Part 2 — Solutions to All Questions</h1>
+<h2>Question 1 — Token embeddings and batching</h2>
+<p><strong>(a)</strong> X has shape <strong>5 x 8</strong>. Rows are the 5 token positions; columns are the 8 embedding coordinates for each token.</p>
+<p><strong>(b)</strong> Number of scalar entries: 5 * 8 = <strong>40</strong>.</p>
+<p><strong>(c)</strong> One token's embedding is a vector of length 8, shape <strong>1 x 8</strong> (or a vector in R^8).</p>
+<p><strong>(d)</strong> Batch of B = 16 sentences: shape <strong>16 x 5 x 8</strong> = (batch, tokens, embedding).</p>
+<p><strong>(e)</strong> Integer IDs are arbitrary labels. Their numerical ordering and differences carry no meaning, so distances/dot products between IDs do not measure semantic similarity. Learned embeddings place tokens in a continuous space where geometry can encode similarity.</p>
+<p>*Reflection prompt:* Consider why the embedding dimension is a design choice while the number of IDs is fixed by the vocabulary.</p>
+<hr>
+<h2>Question 2 — Projections and shapes</h2>
+<p>Given X in R^(5x8), WQ,WK in R^(8x4), WV in R^(8x6).</p>
+<p><strong>(a)</strong> Q = X WQ: <strong>5 x 4</strong>. K = X WK: <strong>5 x 4</strong>. V = X WV: <strong>5 x 6</strong>.</p>
+<p><strong>(b)</strong> Queries encode "what this position is looking for"; keys encode "what each position offers/matches"; values carry the content that gets aggregated. The query-key dot product decides how much of each value to mix in.</p>
+<p><strong>(c)</strong> Q K^T: (5x4)(4x5) = <strong>5 x 5</strong>.</p>
+<p><strong>(d)</strong> (QK^T)_ij = q_i . k_j, the unscaled similarity/score between query i and key j. It is the logit that becomes attention weight A_ij after scaling and softmax.</p>
+<p><strong>(e)</strong> A = softmax(QK^T) is 5x5. AV = (5x5)(5x6) = <strong>5 x 6</strong>.</p>
+<p><strong>(f)</strong> AV is 5x6 and must become 5x8, so WO must be <strong>6 x 8</strong>.</p>
+<p>*Reflection prompt:* Check that every projection preserves the token count T and only changes the feature dimension.</p>
+<hr>
+<h2>Question 3 — Scores, scaling and softmax</h2>
+<p>Given q = (1, -1), k1 = (1, 0), k2 = (0, 1), k3 = (1, 1).</p>
+<p><strong>(a) Scores s = q . ki:</strong></p>
+<pre><code>
+s1 = 1*1 + (-1)*0 =  1
+s2 = 1*0 + (-1)*1 = -1
+s3 = 1*1 + (-1)*1 =  0
+</code></pre>
+<p><strong>(b) Decreasing order:</strong> k1 (1) &gt; k3 (0) &gt; k2 (-1).</p>
+<p><strong>(c) Scaled scores, dk = 2, sqrt(dk) = sqrt(2):</strong></p>
+<pre><code>
+1/sqrt(2) ~  0.7071
+-1/sqrt(2) ~ -0.7071
+0
+</code></pre>
+<p><strong>(d) Softmax.</strong> Let a = exp(1/sqrt(2)) ~ 2.0281. Then</p>
+<pre><code>
+exp values : a, 1, 1/a
+Z = a + 1 + 1/a ~ 3.5212
+alpha1 = a / Z      ~ 0.5760
+alpha2 = 1 / Z      ~ 0.1400
+alpha3 = (1/a) / Z  ~ 0.2840
+</code></pre>
+<p>Exact: alpha1 = e^(1/sqrt2) / (e^(1/sqrt2) + 1 + e^(-1/sqrt2)), etc.</p>
+<p><strong>(e)</strong> Softmax is monotone increasing in each logit, so a larger score produces a larger numerator and hence a larger weight (given the same denominator for all entries in the row).</p>
+<p><strong>(f)</strong> No. Multiplying all scores by a positive constant c is a temperature change: softmax(c s) generally differs from softmax(s). Only ADDING the same constant to all scores leaves softmax unchanged, because the constant cancels between numerator and denominator.</p>
+<p>*Reflection prompt:* Distinguish "shift invariance" (adding) from "scale sensitivity" (multiplying).</p>
+<hr>
+<h2>Question 4 — A full 2-token attention computation</h2>
+<p>Given dk = 1:</p>
+<pre><code>
+Q = [1]      K = [ 0    ]      V = [2]
+    [2]          [ ln 2 ]          [6]
+</code></pre>
+<p><strong>(a) Score matrix S = Q K^T / sqrt(1):</strong></p>
+<pre><code>
+S = [ 0        ln 2 ]  = [ 0   0.6931 ]
+    [ 0      2 ln 2 ]    [ 0   1.3863 ]
+</code></pre>
+<p><strong>(b) Row-wise softmax A:</strong></p>
+<pre><code>
+row 1: exp(0)=1, exp(ln2)=2   -&gt; [1/3, 2/3]
+row 2: exp(0)=1, exp(2ln2)=4  -&gt; [1/5, 4/5]
+
+A = [ 1/3  2/3 ]
+    [ 1/5  4/5 ]
+</code></pre>
+<p><strong>(c)</strong> Row sums: 1/3 + 2/3 = 1 and 1/5 + 4/5 = 1. Verified.</p>
+<p><strong>(d) Output Y = A V:</strong></p>
+<pre><code>
+Y1 = (1/3)*2 + (2/3)*6 = 2/3 + 4   = 14/3 ~ 4.6667
+Y2 = (1/5)*2 + (4/5)*6 = 2/5 + 24/5 = 26/5 = 5.2
+
+Y = [ 14/3 ]
+    [ 26/5 ]
+</code></pre>
+<p><strong>(e)</strong> Each row of A is a probability distribution over the value vectors, so Y_i is a convex weighted average of all values. The weights express how relevant each key/value is to query i.</p>
+<p><strong>(f)</strong> For the second token, the weights are (1/5, 4/5); the larger weight (0.8) is on the second value, i.e. the second token attends more to its own value.</p>
+<p>*Reflection prompt:* Notice that values are averaged, not keys; attention selects which values matter.</p>
+<hr>
+<h2>Question 5 — Multiplicative vs. additive attention</h2>
+<p>Given q = (1,0), k = (0,2), Wq = Wk = [1 1], va = 1, ba = 0.</p>
+<p><strong>(a) Multiplicative score:</strong></p>
+<pre><code>
+q . k = 1*0 + 0*2 = 0
+</code></pre>
+<p><strong>(b) Additive score:</strong></p>
+<pre><code>
+Wq q = [1 1] . (1,0) = 1
+Wk k = [1 1] . (0,2) = 2
+Wq q + Wk k + ba = 3
+score = va * tanh(3) = tanh(3) ~ 0.9951
+</code></pre>
+<p><strong>(c)</strong> They need not agree because they are different functions: multiplicative attention is a plain bilinear dot product, while additive attention applies learned linear maps, a nonlinearity (tanh) and a learned output vector. The parameters are different and the mapping is nonlinear.</p>
+<p><strong>(d)</strong> Extra trainable parameters in additive attention: Wq, Wk, va, ba. With these dimensions, Wq has 2 weights, Wk has 2, va has 1, ba has 1 -&gt; <strong>6</strong> parameters (vs. none in raw dot product).</p>
+<p><strong>(e)</strong> tanh introduces nonlinearity after combining the projected query and key, so the score can depend on nonlinear interactions between their features, not just their raw dot product.</p>
+<p><strong>(f)</strong> Multiplicative: O(d) work, no extra parameters, can be computed efficiently as a matrix product (GEMM). Additive: extra linear maps and tanh, O(d_a(d_q+d_k)) work and more parameters, usually slower but potentially more expressive.</p>
+<p>*Reflection prompt:* Consider why dot-product attention dominates at scale: hardware-friendly matrix multiplication.</p>
+<hr>
+<h2>Question 6 — Softmax as weighted averaging</h2>
+<p>Given v = (1, 3, 5), logits s = (0, ln 2, ln 3).</p>
+<p><strong>(a) Softmax weights:</strong></p>
+<pre><code>
+exp(0)=1, exp(ln2)=2, exp(ln3)=3 ; sum = 6
+alpha = (1/6, 2/6, 3/6) = (1/6, 1/3, 1/2)
+</code></pre>
+<p><strong>(b)</strong> 1/6 + 1/3 + 1/2 = 1/6 + 2/6 + 3/6 = 1. Verified.</p>
+<p><strong>(c) Attention output:</strong></p>
+<pre><code>
+y = (1/6)*1 + (1/3)*3 + (1/2)*5
+  = 1/6 + 1 + 5/2
+  = 1/6 + 6/6 + 15/6
+  = 22/6 = 11/3 ~ 3.6667
+</code></pre>
+<p><strong>(d)</strong> Arithmetic mean = (1+3+5)/3 = 3. The attention output 11/3 &gt; 3 because the weights favour the larger value 5.</p>
+<p><strong>(e)</strong> 1 &lt;= 11/3 &lt;= 5. It holds because y is a convex combination of the values.</p>
+<p><strong>(f)</strong> The weights depend on the query through the scores. Different queries produce different weights and hence different weighted averages of the same values. This is why attention is "data-dependent weighted averaging".</p>
+<p>*Reflection prompt:* Compare with mean pooling: attention learns the weights instead of fixing them equal.</p>
+<hr>
+<h2>Question 7 — Cross-attention shapes</h2>
+<p>Decoder D in R^(3x8), encoder E in R^(5x8); WQ,WK in R^(8x4), WV in R^(8x6).</p>
+<p><strong>(a)</strong> Q = D WQ: <strong>3 x 4</strong>. K = E WK: <strong>5 x 4</strong>. V = E WV: <strong>5 x 6</strong>.</p>
+<p><strong>(b)</strong> Q K^T: (3x4)(4x5) = <strong>3 x 5</strong>.</p>
+<p><strong>(c)</strong> Each decoder query can attend to <strong>5</strong> source tokens.</p>
+<p><strong>(d)</strong> Attention output = (3x5)(5x6) = <strong>3 x 6</strong>.</p>
+<p><strong>(e)</strong> It is cross-attention because Q comes from the decoder (target sequence) while K and V come from the encoder (source sequence). Self-attention would use the same sequence for all three.</p>
+<p><strong>(f)</strong> At each decoding step it lets the decoder look at the entire encoded source and focus on the relevant source tokens, aligning target words with source content (essential for translation).</p>
+<p>*Reflection prompt:* Note the query count determines output length (target), and key count determines how many sources are visible.</p>
+<hr>
+<h2>Question 8 — Padding masks</h2>
+<p>Logits s = (0, ln 2, ln 4); token 3 is padding.</p>
+<p><strong>(a) Unmasked softmax:</strong></p>
+<pre><code>
+exp: 1, 2, 4 ; sum = 7
+p = (1/7, 2/7, 4/7) ~ (0.1429, 0.2857, 0.5714)
+</code></pre>
+<p><strong>(b) Mask:</strong> additive form m = (0, 0, -infinity), or multiplicative allow-vector (1, 1, 0). Add it to the logits before softmax.</p>
+<p><strong>(c)</strong> exp(-infinity) = 0, so assigning -infinity before softmax gives the padding token exactly zero probability. It cleanly removes the token while keeping the softmax normalised over the allowed tokens.</p>
+<p><strong>(d) Masked logits (0, ln 2, -infinity):</strong></p>
+<pre><code>
+exp: 1, 2, 0 ; sum = 3
+p_masked = (1/3, 2/3, 0)
+</code></pre>
+<p><strong>(e)</strong> The probability of the padding token is exactly 0.</p>
+<p><strong>(f)</strong> Masking after softmax sets some probabilities to zero but leaves the original denominators, so the remaining values no longer sum to 1. Without renormalisation they are not a valid distribution and attention output is incorrectly scaled. Masking before softmax avoids this: the zeroed terms never enter the denominator.</p>
+<p>*Reflection prompt:* Remember that softmax must be applied over exactly the allowed set.</p>
+<hr>
+<h2>Question 9 — Causal masking</h2>
+<p>Three tokens, all pre-mask scores 0.</p>
+<p><strong>(a) Causal allowance (1 = allowed):</strong></p>
+<pre><code>
+[ 1  0  0 ]
+[ 1  1  0 ]
+[ 1  1  1 ]
+</code></pre>
+<p><strong>(b) Masked score matrix (0 allowed, -inf disallowed):</strong></p>
+<pre><code>
+[  0   -inf  -inf ]
+[  0     0   -inf ]
+[  0     0     0  ]
+</code></pre>
+<p><strong>(c) Row-wise softmax:</strong></p>
+<pre><code>
+row 1: one allowed entry        -&gt; [1, 0, 0]
+row 2: two allowed equal entries-&gt; [1/2, 1/2, 0]
+row 3: three allowed equal      -&gt; [1/3, 1/3, 1/3]
+
+A = [ 1    0    0  ]
+    [ 1/2  1/2  0  ]
+    [ 1/3  1/3  1/3]
+</code></pre>
+<p><strong>(d)</strong> The second token can attend to tokens <strong>1 and 2</strong> (itself included), never token 3.</p>
+<p><strong>(e)</strong> Autoregressive next-token prediction must not see the token it is predicting or anything after it. Causal masking enforces that each position uses only the past, which matches how the model is used at inference.</p>
+<p><strong>(f)</strong> If future targets were visible, the model could copy the answer from the future context, making the training loss artificially tiny while learning nothing useful for generation. This is label leakage.</p>
+<p>*Reflection prompt:* Causal masking is a training-time restriction that mirrors inference-time information availability.</p>
+<hr>
+<h2>Question 10 — Multi-head shapes and parameters</h2>
+<p>Given T = 7, d_model = 12, h = 3, dk = dv = 12/3 = 4.</p>
+<p><strong>(a)</strong> dk = dv = <strong>4</strong>.</p>
+<p><strong>(b)</strong> X is <strong>7 x 12</strong>.</p>
+<p><strong>(c)</strong> Per head: Q, K, V are each <strong>7 x 4</strong>.</p>
+<p><strong>(d)</strong> Per-head attention score matrix: (7x4)(4x7) = <strong>7 x 7</strong>.</p>
+<p><strong>(e)</strong> Concatenating 3 heads of width 4 gives <strong>7 x 12</strong>.</p>
+<p><strong>(f)</strong> Final output projection WO must map 12 -&gt; 12: <strong>12 x 12</strong>.</p>
+<p><strong>(g)</strong> Four matrices 12x12 with biases:</p>
+<pre><code>
+weights: 4 * (12*12) = 4 * 144 = 576
+biases : 4 * 12 = 48
+total  : 624
+</code></pre>
+<p>(Per-head view: each head has 4 matrices of 12x4 or 4x12 plus 4 biases, total same 624.)</p>
+<p><strong>(h)</strong> Each head has its own learned projections, so it projects tokens into a different subspace and can specialise in different relations (syntax, position, coreference, local patterns). Concatenation combines these complementary views.</p>
+<p>*Reflection prompt:* Multiplicity of heads changes WHERE the computation happens, not the total model dimension.</p>
+<hr>
+<h2>Question 11 — Permutation equivariance of attention</h2>
+<p>Let P be a permutation matrix, Q = X WQ, etc.</p>
+<p><strong>(a)</strong> Q' = (P X) WQ = P (X WQ) = P Q. Similarly K' = P K and V' = P V (permutation acts on the token/row index).</p>
+<p><strong>(b)</strong></p>
+<pre><code>
+Q' (K')^T = (P Q)(P K)^T = P Q K^T P^T
+</code></pre>
+<p>because (P K)^T = K^T P^T.</p>
+<p><strong>(c)</strong> P S P^T permutes the rows and columns of S the same way. Each row of P S P^T is a permuted version of a row of S. Softmax acts independently within each row and is invariant to the order of entries within that row, so applying the same reordering to the output rows gives softmax(P S P^T) = P softmax(S) P^T.</p>
+<p><strong>(d)</strong></p>
+<pre><code>
+F(P X) = softmax(P S P^T) (P V)
+       = P softmax(S) P^T P V
+       = P softmax(S) V            (since P^T P = I)
+       = P F(X)
+</code></pre>
+<p><strong>(e)</strong> Attention is <strong>permutation equivariant</strong>: reordering the input tokens reorders the outputs in exactly the same way. The layer treats tokens as a set, not an ordered sequence.</p>
+<p><strong>(f)</strong> Without positional information, two different orderings of the same tokens produce outputs that are merely permutations of each other; the layer cannot tell which order is "correct". Order must be injected separately (positional encodings).</p>
+<p>*Reflection prompt:* Equivariance here means the architecture is order-agnostic by construction.</p>
+<hr>
+<h2>Question 12 — Sinusoidal positional encodings, d = 4</h2>
+<p>For d = 4 there are i = 0 and i = 1.</p>
+<pre><code>
+i=0: denominator 10000^(0/4) = 1        -&gt; sin(p), cos(p)
+i=1: denominator 10000^(2/4) = 100      -&gt; sin(p/100), cos(p/100)
+</code></pre>
+<p><strong>(a) p = 0:</strong></p>
+<pre><code>
+(sin 0, cos 0, sin 0, cos 0) = (0, 1, 0, 1)
+</code></pre>
+<p><strong>(b) p = 1:</strong></p>
+<pre><code>
+(sin 1, cos 1, sin(0.01), cos(0.01))
+= (0.8415, 0.5403, 0.0099998, 0.99995)
+</code></pre>
+<p><strong>(c)</strong> Each coordinate pair uses a different frequency because the denominator 10000^(2i/d) grows with i. Low i gives fast oscillation (fine positional resolution); high i gives slow oscillation (coarse, long-range). Together they form a multi-scale code that makes positions distinguishable and encodes relative offsets smoothly.</p>
+<p><strong>(d)</strong> X is 10 x 4, so P must be <strong>10 x 4</strong> for X + P.</p>
+<p><strong>(e)</strong> Learned positional embeddings are trainable vectors, one per position, limited to the trained maximum length; they may not generalise beyond it. Fixed sinusoidal encodings use no parameters, are deterministic, and are defined for any position, though they may be less flexible.</p>
+<p><strong>(f)</strong> Pure self-attention is permutation equivariant and has no inherent order. Without positional information, "dog bites man" and "man bites dog" would be indistinguishable except for a permutation of outputs, so word order could not be represented.</p>
+<p>*Reflection prompt:* Positional encodings turn a set-based operation into a sequence model.</p>
+<hr>
+<h2>Question 13 — Residual connection and layer normalisation</h2>
+<p>Given u = (1, 2, 0), f(u) = (0, 0, 3).</p>
+<p><strong>(a)</strong> r = u + f(u) = (1, 2, 3).</p>
+<p><strong>(b)</strong> Mean = (1 + 2 + 3)/3 = <strong>2</strong>.</p>
+<p><strong>(c)</strong> Population variance: deviations (-1, 0, 1); squares (1, 0, 1); mean = 2/3. So sigma^2 = <strong>2/3</strong>.</p>
+<p><strong>(d)</strong> With gamma = 1, beta = 0:</p>
+<pre><code>
+LN(r) = ( r - 2 ) / sqrt(2/3 + eps)
+
+= [ -1 / sqrt(2/3 + eps),  0,  1 / sqrt(2/3 + eps) ]
+</code></pre>
+<p>Numerically, with eps = 1e-5, this is about (-1.2247, 0, 1.2247).</p>
+<p><strong>(e)</strong> eps prevents division by zero (or by a very small number) when the variance is close to zero, keeping gradients numerically stable.</p>
+<p><strong>(f)</strong> The residual path lets information and gradients flow directly across layers. If a sublayer learns little, the identity path still passes the representation forward, reducing degradation and vanishing-gradient problems and making deep networks trainable.</p>
+<p><strong>(g)</strong> Residual connections are additive skip paths that preserve information and gradients; layer normalisation rescales and shifts each token's feature vector to stabilise activation statistics. They solve different problems and are usually used together.</p>
+<p>*Reflection prompt:* Note that LayerNorm here is across features of one token, not across the batch.</p>
+<hr>
+<h2>Question 14 — Position-wise feed-forward network</h2>
+<p>Given x = (1, 2, -1), W1 = [[1,0,0],[0,1,-1]], b1 = (0,0), W2 = [[1,0],[0,1],[1,-1]], b2 = (0,0,1).</p>
+<p><strong>(a) W1 x + b1:</strong></p>
+<pre><code>
+row 1: 1*1 + 0*2 + 0*(-1) = 1
+row 2: 0*1 + 1*2 + (-1)*(-1) = 3
+result = (1, 3)
+</code></pre>
+<p><strong>(b) ReLU:</strong> max(0, (1,3)) = <strong>(1, 3)</strong>.</p>
+<p><strong>(c) Final output:</strong></p>
+<pre><code>
+W2 (1,3) =
+row 1: 1*1 + 0*3 = 1
+row 2: 0*1 + 1*3 = 3
+row 3: 1*1 + (-1)*3 = -2
+
+add b2 = (0,0,1):
+f(x) = (1, 3, -1)
+</code></pre>
+<p><strong>(d) Trainable parameters:</strong></p>
+<pre><code>
+W1: 2*3 = 6 ; b1: 2
+W2: 3*2 = 6 ; b2: 3
+total = 17
+</code></pre>
+<p><strong>(e)</strong> Attention mixes information ACROSS token positions (each output is a weighted sum over all tokens). The FFN is applied independently at each position; it transforms each token's features without looking at other tokens.</p>
+<p><strong>(f)</strong> For T tokens, the same FFN weights are applied to each of the T token vectors independently (weight sharing across positions), producing T output vectors of the same dimension. Position-wise means "same function, applied T times".</p>
+<p>*Reflection prompt:* Attention does the token mixing; the FFN does the per-token nonlinear processing.</p>
+<hr>
+<h2>Question 15 — Shapes inside an encoder block</h2>
+<p>Given X in R^(6x16), 4 heads, FFN hidden width 32, model dimension 16.</p>
+<p><strong>(a)</strong> Head dimension = 16 / 4 = <strong>4</strong>.</p>
+<p><strong>(b)</strong> Self-attention output: <strong>6 x 16</strong> (same token count and model dimension).</p>
+<p><strong>(c)</strong> After first residual addition: <strong>6 x 16</strong>.</p>
+<p><strong>(d)</strong> After layer normalisation: <strong>6 x 16</strong>.</p>
+<p><strong>(e)</strong> FFN weights (using y = W2 ReLU(W1 x + b1) + b2):</p>
+<pre><code>
+W1: 32 x 16   (16 -&gt; 32)
+W2: 16 x 32   (32 -&gt; 16)
+</code></pre>
+<p>(If you use the xW convention, the shapes are transposed; the parameter count is identical.)</p>
+<p><strong>(f)</strong> Final encoder-block output: <strong>6 x 16</strong>.</p>
+<p><strong>(g)</strong> Self-attention produces each position as a weighted combination of all positions, so information moves between tokens. But the output still has one vector per input token, and the FFN/residual/LN sublayers act position-wise and preserve shapes, so the token count (6) and model dimension (16) are unchanged.</p>
+<p>*Reflection prompt:* Block shapes are fixed by design: only the feature values change, not the tensor dimensions.</p>
+<hr>
+<h2>Question 16 — Encoder-decoder shapes</h2>
+<p>Source length 6, target length 4, model dimension 16.</p>
+<p><strong>(a)</strong> Target-side decoder representation: <strong>4 x 16</strong>.</p>
+<p><strong>(b)</strong> Masked self-attention score matrix per head: 4 x 4 = <strong>4 x 4</strong>.</p>
+<p><strong>(c)</strong> Encoder output: <strong>6 x 16</strong>.</p>
+<p><strong>(d)</strong> Cross-attention score matrix per head: (4 x d_k)(d_k x 6) = <strong>4 x 6</strong>.</p>
+<p><strong>(e)</strong> Queries in cross-attention come from the <strong>decoder/target</strong> sequence.</p>
+<p><strong>(f)</strong> Keys and values come from the <strong>encoder/source</strong> sequence.</p>
+<p><strong>(g)</strong> The decoder self-attention is causal because target tokens are generated left to right; during training it must not see future target tokens. Cross-attention may use all valid source positions because the entire source is available in advance; there is no future leakage on the source side.</p>
+<p><strong>(h)</strong> Residual connections preserve information and gradients around each sublayer; the FFN applies nonlinear per-position processing to each decoder state. Both keep shapes unchanged and help optimisation.</p>
+<p>*Reflection prompt:* Cross-attention is where source and target information meet.</p>
+<hr>
+<h2>Question 17 — Bidirectional vs. causal attention</h2>
+<p>Five tokens (x1,...,x5).</p>
+<p><strong>(a) Bidirectional at position 3:</strong> ALL positions 1, 2, 3, 4, 5 may contribute.</p>
+<p><strong>(b) Causal at position 3:</strong> positions 1, 2, 3 may contribute (past and current only).</p>
+<p><strong>(c) Allowance matrices (1 allowed, 0 disallowed).</strong></p>
+<p>Bidirectional:</p>
+<pre><code>
+[ 1 1 1 1 1 ]
+[ 1 1 1 1 1 ]
+[ 1 1 1 1 1 ]
+[ 1 1 1 1 1 ]
+[ 1 1 1 1 1 ]
+</code></pre>
+<p>Causal (lower triangular):</p>
+<pre><code>
+[ 1 0 0 0 0 ]
+[ 1 1 0 0 0 ]
+[ 1 1 1 0 0 ]
+[ 1 1 1 1 0 ]
+[ 1 1 1 1 1 ]
+</code></pre>
+<p><strong>(d)</strong> Causal attention is naturally suited to next-token prediction, because each position sees only its past and itself, matching the information available at generation time.</p>
+<p><strong>(e)</strong> Bidirectional attention lets each token use the full sentence context on both sides, which gives richer representations for understanding tasks (classification, tagging, retrieval) where the whole sentence is available.</p>
+<p><strong>(f)</strong> No, it is not inherently unsuitable for all generation. A bidirectional ENCODER can build representations of an input (e.g., the source in translation or the prompt in an encoder-decoder), while a causal DECODER generates output tokens. The two roles are different: encoding can be bidirectional, autoregressive decoding must be causal.</p>
+<p>*Reflection prompt:* "Bidirectional" vs. "autoregressive" describes information flow, not whether a model can be used in a generation system.</p>
+<hr>
+<h2>Question 18 — Complexity and memory of full attention</h2>
+<p>T tokens, model dimension d, h heads, explicit attention matrices.</p>
+<p><strong>(a)</strong> Score matrix per head: <strong>T x T</strong>.</p>
+<p><strong>(b)</strong> Stored scores across all heads: <strong>h T^2</strong>.</p>
+<p><strong>(c)</strong> Scores QK^T cost T^2 dot products of length d_k = d/h per head -&gt; O(T^2 d_k) per head; over h heads this is O(T^2 d). Applying A to V costs (T x T)(T x d_v) -&gt; O(T^2 d_v) per head, and again O(T^2 d) over heads. So the dominant attention arithmetic is O(T^2 d).</p>
+<p><strong>(d)</strong> Each projection X (T x d) times a d x d matrix costs T d^2. There are four such projections (Q, K, V, output), so about 4 T d^2 = O(T d^2), ignoring constant factors.</p>
+<p><strong>(e)</strong> T = 512, h = 8:</p>
+<pre><code>
+h T^2 = 8 * 512^2 = 8 * 262,144 = 2,097,152 entries
+</code></pre>
+<p><strong>(f)</strong> At 2 bytes per score:</p>
+<pre><code>
+2 * 2,097,152 = 4,194,304 bytes ~ 4 MiB (about 4.19 MB decimal)
+</code></pre>
+<p><strong>(g)</strong> T doubles -&gt; T^2 becomes (2T)^2 = 4 T^2, so storage grows by a factor of <strong>4</strong>.</p>
+<p><strong>(h)</strong> Long contexts make the quadratic term dominate both compute and memory, so full attention becomes expensive or impossible. Implementations that tile/stream the computation (e.g. FlashAttention) never materialise the full T x T matrix; they compute softmax block by block, reducing memory to roughly O(T d) while producing the same result.</p>
+<p>*Reflection prompt:* Remember: parameter count is O(d^2), but attention compute/memory is O(T^2 d) / O(T^2). They scale with different variables.</p>
+<hr>
+<h2>Question 19 — RNN vs. CNN vs. Transformer</h2>
+<p><strong>(a) RNN:</strong> maintains a hidden state h_t updated from the previous state and current input, e.g. h_t = f(W h_(t-1) + U x_t + b). Information passes step by step along the sequence.</p>
+<p><strong>(b) 1-D CNN:</strong> slides shared local filters over the sequence. Each output depends on a local neighbourhood and the same filter is reused at all positions (weight sharing), giving local receptive fields and translation equivariance.</p>
+<p><strong>(c) Self-attention:</strong> computes pairwise scores between all positions and forms each output as a weighted sum of all values, so any two positions interact directly in one layer (path length O(1)).</p>
+<p><strong>(d)</strong> The <strong>recurrent network</strong> has an inherent sequential dependency: h_t depends on h_(t-1), so time steps cannot be fully parallelised.</p>
+<p><strong>(e)</strong> Self-attention computes all queries, keys, scores and outputs as matrix operations independent of a recurrence. All positions can be processed simultaneously on parallel hardware during training.</p>
+<p><strong>(f) Comparison:</strong></p>
+<pre><code>
+RNN        : strong sequential inductive bias, O(T) per step, but sequential and prone to
+             vanishing/exploding gradients; long-range info must pass through many steps.
+CNN        : local + shared weights, highly parallel; long-range needs many stacked layers
+             (receptive field grows linearly with depth).
+Transformer: direct global interactions, parallel training, but O(T^2) attention cost and
+             weaker built-in locality/order priors (needs positional encoding).
+</code></pre>
+<p><strong>(g)</strong> Cost determines feasibility, parallelism determines training speed on hardware, and inductive bias determines how well the architecture matches the data (locality, order, long-range structure). The best choice depends on all three, not just accuracy.</p>
+<p>*Reflection prompt:* The Transformer trades a strong sequential prior for parallelism and global connectivity.</p>
+<hr>
+<h2>Question 20 — Encoder representations</h2>
+<p>T = 8, d = 64, H in R^(8x64).</p>
+<p><strong>(a)</strong> One row of H is the contextual representation of one token position after the encoder.</p>
+<p><strong>(b)</strong> Self-attention lets each token aggregate information from all other tokens, so a word's vector depends on its sentence context, not just the word itself (e.g. disambiguation of "bank").</p>
+<p><strong>(c)</strong> Mean sentence representation:</p>
+<pre><code>
+s = (1/8) * sum_(i=1..8) h_i
+</code></pre>
+<p>where h_i is the i-th row of H (equivalently s = (1/8) 1^T H).</p>
+<p><strong>(d)</strong> Dimension of s: <strong>64</strong>.</p>
+<p><strong>(e)</strong> Prepend a special classification token [CLS]; after the encoder, use the [CLS] output vector as the sentence representation. It is trained to aggregate sentence-level information.</p>
+<p><strong>(f)</strong> Feed the sentence vector (mean-pooled or [CLS]) into a linear classifier (or small head) and train it for sentiment/document labels; alternatively fine-tune the encoder with a classification loss.</p>
+<p><strong>(g)</strong> A contextual embedding changes with the surrounding sentence and can represent different senses of a word. A fixed word embedding (word2vec/GloVe) assigns one vector per word type, independent of context.</p>
+<p>*Reflection prompt:* Contextualisation is the main representational advantage of encoders over static embeddings.</p>
+<hr>
+<h2>Question 21 — Vision Transformer patch embedding</h2>
+<p>32 x 32 RGB image, 8 x 8 patches, embedding dimension 64.</p>
+<p><strong>(a)</strong> Patches per spatial dimension: 32 / 8 = <strong>4</strong>.</p>
+<p><strong>(b)</strong> Total patches: 4 x 4 = <strong>16</strong>.</p>
+<p><strong>(c)</strong> One flattened RGB patch: 8 * 8 * 3 = <strong>192</strong>.</p>
+<p><strong>(d)</strong> Patch projection weight matrix: maps 192 -&gt; 64, so shape <strong>64 x 192</strong> in y = W x (equivalently 192 x 64 in x W^T). The number of weights is 12,288 either way.</p>
+<p><strong>(e)</strong> With bias:</p>
+<pre><code>
+64 * 192 + 64 = 12,288 + 64 = 12,352 parameters
+</code></pre>
+<p><strong>(f)</strong> Projected patch sequence: <strong>16 x 64</strong>.</p>
+<p><strong>(g)</strong> Prepend one [CLS] token: <strong>17 tokens</strong>.</p>
+<p><strong>(h)</strong> Resulting sequence representation: <strong>17 x 64</strong>.</p>
+<p>*Reflection prompt:* A ViT turns an image into a sequence of patch tokens, then applies a standard Transformer encoder.</p>
+<hr>
+<h2>Question 22 — ViT patches vs. convolution</h2>
+<p><strong>(a)</strong> A ViT partitions the image into NON-overlapping patches, flattens each patch and applies a learned linear projection; patches are treated as tokens. A convolution slides a small filter across the image with overlapping windows, producing a spatial feature map; the same local filter is reused at every position. ViT patch projection has no sliding/overlap and no explicit local weight sharing across spatial positions in the convolutional sense.</p>
+<p><strong>(b)</strong> The <strong>convolution</strong> explicitly incorporates local connectivity and translation-related weight sharing.</p>
+<p><strong>(c)</strong> ViT's self-attention is permutation equivariant and patch order would otherwise be invisible; positional information is required so the model knows where each patch came from and can reason about spatial layout.</p>
+<p><strong>(d)</strong> Self-attention compares every patch token with every other, so information from distant image regions can be combined directly in one layer (global receptive field from the first layer).</p>
+<p><strong>(e)</strong> Patch size 4 x 4: 32/4 = 8 per side, total <strong>8 x 8 = 64 patches</strong>.</p>
+<p><strong>(f)</strong> Attention-score entries per head, including one [CLS] token:</p>
+<pre><code>
+8x8 patches : (16 + 1)^2 = 17^2 = 289
+4x4 patches : (64 + 1)^2 = 65^2 = 4225
+</code></pre>
+<p><strong>(g)</strong> Smaller patches preserve finer spatial detail and give more tokens, but attention cost grows quadratically with token count (and patch projection/sequence memory grows linearly). There is a trade-off between detail and compute.</p>
+<p>*Reflection prompt:* ViT gets global mixing but loses the strong local prior of convolution; some hybrid models reintroduce it.</p>
+<hr>
+<h2>Question 23 — Pretraining objectives</h2>
+<p><strong>(a) Autoregressive factorisation:</strong></p>
+<pre><code>
+p(x1, x2, ..., xT) = product_(t=1..T) p( x_t | x_1, ..., x_(t-1) )
+</code></pre>
+<p><strong>(b)</strong> When predicting x_t autoregressively, only the tokens before t (the prefix x_&lt;t) and the model parameters are available. Future tokens are hidden by the causal mask.</p>
+<p><strong>(c)</strong> Example with "The student solved the problem.": mask "solved":</p>
+<pre><code>
+Input : The student [MASK] the problem.
+Target: solved
+</code></pre>
+<p>The model predicts "solved" using both left and right context.</p>
+<p><strong>(d)</strong> Masked-token training corrupts a random subset of input tokens and predicts only those from bidirectional context. Next-token prediction is causal and predicts every token from its prefix. MLM sees both sides; autoregressive sees only the past.</p>
+<p><strong>(e)</strong> A sequence-to-sequence model (e.g. T5-style span corruption) removes spans from the input, encodes the corrupted sequence bidirectionally, and decodes the missing spans as the target. The decoder is causal and can produce output whose length differs from the input.</p>
+<p><strong>(f)</strong> Bidirectional input representations are natural for masked language modelling (encoder) and for the encoder side of seq2seq. Causal prediction is required for autoregressive decoders and the decoder side of seq2seq.</p>
+<p>*Reflection prompt:* The mask determines the training signal: prediction from both sides vs. from the past only.</p>
+<hr>
+<h2>Question 24 — BERT, GPT, T5</h2>
+<p><strong>(a) Architectures:</strong></p>
+<pre><code>
+BERT : encoder-only
+GPT  : decoder-only
+T5   : encoder-decoder
+</code></pre>
+<p><strong>(b) BERT:</strong> masked language modelling (mask a fraction of input tokens and predict them from bidirectional context), originally with next-sentence prediction as an auxiliary task.</p>
+<p><strong>(c) GPT:</strong> autoregressive next-token prediction on large text corpora, using causal self-attention.</p>
+<p><strong>(d) T5:</strong> a text-to-text framework: every task is cast as text input -&gt; text output. Pretraining uses span corruption (remove spans from the input; the decoder reconstructs them).</p>
+<p><strong>(e)</strong> <strong>BERT</strong> naturally uses bidirectional self-attention for input representations.</p>
+<p><strong>(f)</strong> <strong>GPT</strong> generates text by predicting one token after another.</p>
+<p><strong>(g)</strong> <strong>T5</strong> explicitly separates encoding the input from decoding the output.</p>
+<p><strong>(h)</strong> Information flow determines suitable tasks: BERT's bidirectional encoder excels at understanding/classification; GPT's causal decoder excels at open-ended generation; T5's encoder-decoder suits conditional generation such as translation and summarisation, where an input is transformed into an output sequence.</p>
+<p>*Reflection prompt:* Model names matter less than the architecture's information flow.</p>
+<hr>
+<h2>Question 25 — Autoregressive likelihood and NLL</h2>
+<p>Given p(x1)=1/2, p(x2|x1)=1/4, p(x3|x1,x2)=1/8.</p>
+<p><strong>(a) Sequence likelihood:</strong></p>
+<pre><code>
+p(x1,x2,x3) = (1/2)(1/4)(1/8) = 1/64
+</code></pre>
+<p><strong>(b) Negative log-likelihood (natural log):</strong></p>
+<pre><code>
+NLL = -ln(1/64) = ln 64 = 6 ln 2 ~ 4.1589
+</code></pre>
+<p><strong>(c) Average NLL per token:</strong></p>
+<pre><code>
+(6 ln 2)/3 = 2 ln 2 = ln 4 ~ 1.3863
+</code></pre>
+<p><strong>(d)</strong> Minimising NLL is equivalent to maximising the likelihood (the log is monotone). Since NLL = -sum log p(observed token | context), lowering it pushes the model to assign higher probability to the observed tokens under their contexts.</p>
+<p><strong>(e) Teacher forcing:</strong> during training, the model is fed the GROUND-TRUTH previous tokens when predicting each next token, rather than its own predictions. This gives stable, parallelisable supervision for every position.</p>
+<p><strong>(f)</strong> At inference there is no ground truth: the model conditions on its own generated tokens. Errors can accumulate and the input distribution differs from training (exposure bias).</p>
+<p><strong>(g)</strong> To predict the next token well, the model must encode syntax (what can follow), semantics (what makes sense) and dependencies (agreement, coreference, long-range context). Optimising next-token prediction therefore induces representations containing these regularities.</p>
+<p>*Reflection prompt:* Perplexity is exp(average NLL); here it is exp(ln 4) = 4.</p>
+<hr>
+<h2>Question 26 — MLM vs. encoder-decoder losses</h2>
+<p>Given MLM p1 = 1/2, p2 = 1/4; encoder-decoder q1 = 0.8, q2 = 0.5.</p>
+<p><strong>(a) Total MLM negative log-likelihood:</strong></p>
+<pre><code>
+NLL = -ln(1/2) - ln(1/4) = ln 2 + ln 4 = 3 ln 2 ~ 2.0794
+</code></pre>
+<p><strong>(b) Joint conditional likelihood:</strong></p>
+<pre><code>
+q1 * q2 = 0.8 * 0.5 = 0.4
+</code></pre>
+<p>(each conditioned on the source and previous target tokens).</p>
+<p><strong>(c) Negative log-likelihood:</strong></p>
+<pre><code>
+-ln(0.4) = ln(2.5) ~ 0.9163
+</code></pre>
+<p><strong>(d)</strong> In one training example MLM masks only a small random subset (e.g. 15%) of tokens, so only those positions contribute to the loss. Different examples mask different tokens, covering the vocabulary over training while saving computation.</p>
+<p><strong>(e)</strong> The encoder-decoder has a separate decoder that generates the output sequence autoregressively, so its length is not tied to the input length. It can produce any required number of output tokens.</p>
+<p><strong>(f)</strong> MLM prediction sees the corrupted input with BIDIRECTIONAL context (tokens on both sides of a mask), but never the true masked token. The encoder-decoder predicts each target token from the entire source plus the previous (causal) target tokens. So MLM has symmetric context on one sequence, while seq2seq has full source access plus a causal target prefix.</p>
+<p>*Reflection prompt:* The two objectives expose different information to the predictor.</p>
+<hr>
+<h2>Question 27 — Context window and KV cache</h2>
+<p>Context window 128, prompt 90 tokens.</p>
+<p><strong>(a)</strong> Additional tokens before exceeding the window: 128 - 90 = <strong>38</strong> (this includes generated tokens; EOS also occupies a position).</p>
+<p><strong>(b)</strong> A context window is the maximum number of tokens the model can condition on / attend to at once. Inputs beyond it must be truncated, summarised or processed with special mechanisms.</p>
+<p><strong>(c)</strong> A longer window does not guarantee perfect retrieval because attention may not allocate weight optimally to relevant old tokens, long contexts can suffer from "lost in the middle" effects, and the model's capacity/training distribution matter. Information being present is not the same as being used.</p>
+<p><strong>(d)</strong> Without caching, to generate each new token the model recomputes keys and values for all previous tokens in every layer, repeating work that has not changed.</p>
+<p><strong>(e)</strong> A KV cache stores the keys and values computed for past tokens so that only the new token needs new K/V projections. This turns repeated O(T) recomputation into O(1) per new token (plus attention over the cache).</p>
+<p><strong>(f)</strong> At each layer and position there are keys (dimension d) and values (dimension d), so 2d scalars. Across L layers and T positions:</p>
+<pre><code>
+2 * d * L * T = 2 L T d scalar entries
+</code></pre>
+<p><strong>(g)</strong> L = 4, T = 128, d = 64:</p>
+<pre><code>
+2 * 4 * 128 * 64 = 65,536 scalars
+</code></pre>
+<p>At 2 bytes each:</p>
+<pre><code>
+65,536 * 2 = 131,072 bytes = 128 KiB ~ 0.131 MB
+</code></pre>
+<p>*Reflection prompt:* KV cache trades memory for generation speed; it grows linearly with context length and batch size.</p>
+<hr>
+<h2>Question 28 — Compute scaling and data quality</h2>
+<p>C = c P D, with P parameters and D training tokens.</p>
+<p><strong>(a)</strong> P -&gt; 2P, D fixed: C -&gt; <strong>2C</strong> (doubles).</p>
+<p><strong>(b)</strong> D -&gt; 2D, P fixed: C -&gt; <strong>2C</strong> (doubles).</p>
+<p><strong>(c)</strong> Both double: C -&gt; c (2P)(2D) = <strong>4C</strong> (quadruples).</p>
+<p><strong>(d)</strong> 100 million token occurrences, 20 million duplicates:</p>
+<pre><code>
+100M - 20M = 80M unique token occurrences
+</code></pre>
+<p><strong>(e)</strong> Duplicates spend compute on repeated content instead of new information, so each unit of compute teaches the model less. They also overrepresent certain patterns and can worsen memorisation and bias.</p>
+<p><strong>(f)</strong> If evaluation data overlaps training data, the model may have memorised answers, producing inflated metrics that do not reflect generalisation to unseen data (contamination).</p>
+<p><strong>(g)</strong> Quality, diversity and correctness of data determine what the model can learn per token. Noisy, duplicated or low-information data wastes the compute budget; a smaller, cleaner, well-curated dataset can outperform a much larger poor one.</p>
+<p><strong>(h)</strong> Examples: (1) deduplicate and filter data for quality; (2) use parameter-efficient fine-tuning or better architectures/optimisers, mixed precision, gradient checkpointing, or curriculum/active data selection to get more learning per FLOP.</p>
+<p>*Reflection prompt:* Scaling laws describe compute, but data composition decides what that compute actually buys.</p>
+<hr>
+<h2>Question 29 — Greedy decoding and beam search</h2>
+<p>Given P(A)=0.6, P(B)=0.4; P(EOS|A)=0.6, P(C|A)=0.4; P(EOS|B)=0.95, P(D|B)=0.05. Two-token sequences.</p>
+<p><strong>(a)</strong> Greedy first token: <strong>A</strong> (0.6 &gt; 0.4).</p>
+<p><strong>(b)</strong> Given A, greedy second token: EOS (0.6 &gt; 0.4). Greedy sequence: <strong>(A, EOS)</strong>.</p>
+<p><strong>(c) Sequence probabilities:</strong></p>
+<pre><code>
+(A, EOS) = 0.6 * 0.6  = 0.36
+(A, C)   = 0.6 * 0.4  = 0.24
+(B, EOS) = 0.4 * 0.95 = 0.38
+(B, D)   = 0.4 * 0.05 = 0.02
+</code></pre>
+<p><strong>(d)</strong> Largest probability: <strong>(B, EOS) with 0.38</strong> (slightly above (A, EOS) = 0.36).</p>
+<p><strong>(e) Beam search, beam width 2.</strong></p>
+<pre><code>
+Step 1: keep A (0.6), B (0.4)
+Step 2: expand
+  A -&gt; (A,EOS) 0.36 ; (A,C) 0.24
+  B -&gt; (B,EOS) 0.38 ; (B,D) 0.02
+Keep top 2: (B,EOS) 0.38, (A,EOS) 0.36
+Output: (B,EOS)
+</code></pre>
+<p>So beam search finds the globally more probable sequence that greedy misses.</p>
+<p><strong>(f)</strong> Greedy is locally optimal at each step: it commits to A because 0.6 &gt; 0.4, even though A's best continuation (0.6) is worse than B's best continuation (0.95). The product matters, not the first factor alone.</p>
+<p><strong>(g)</strong> Probability measures the model's confidence, not truth. A model can assign high probability to fluent but false or unhelpful text; likelihood and factual correctness are different objectives.</p>
+<p>*Reflection prompt:* Greedy optimises a different quantity (each step) than sequence likelihood.</p>
+<hr>
+<h2>Question 30 — Temperature scaling</h2>
+<p>Logits z = (0, ln 2, ln 4).</p>
+<p><strong>(a) tau = 1:</strong></p>
+<pre><code>
+exp: 1, 2, 4 ; sum 7
+p = (1/7, 2/7, 4/7) ~ (0.1429, 0.2857, 0.5714)
+</code></pre>
+<p><strong>(b) tau = 1/2 (z/tau = 2z):</strong></p>
+<pre><code>
+z/tau = (0, 2 ln2, 2 ln4) = (0, ln4, ln16)
+exp: 1, 4, 16 ; sum 21
+p = (1/21, 4/21, 16/21) ~ (0.0476, 0.1905, 0.7619)
+</code></pre>
+<p><strong>(c) tau = 2:</strong></p>
+<pre><code>
+z/tau = (0, (ln2)/2, (ln4)/2) = (0, ln sqrt2, ln 2)
+exp: 1, sqrt2, 2 ; sum = 3 + sqrt2
+p = ( 1, sqrt2, 2 ) / (3 + sqrt2)
+  ~ (0.2265, 0.3204, 0.4531)
+</code></pre>
+<p><strong>(d)</strong> The most concentrated distribution is at <strong>tau = 1/2</strong> (lowest temperature: 16/21 on the largest logit).</p>
+<p><strong>(e)</strong> As tau -&gt; 0+ with a unique largest logit, the distribution approaches a one-hot vector putting all mass on the argmax token.</p>
+<p><strong>(f)</strong> As tau -&gt; infinity, the scaled logits all approach 0, so the distribution approaches the uniform distribution over the vocabulary.</p>
+<p><strong>(g)</strong> Low temperature suits deterministic/factual tasks (math, code, extraction); high temperature suits creative/diverse generation (brainstorming, fiction). The right setting depends on the desired diversity-vs-accuracy trade-off.</p>
+<p>*Reflection prompt:* Temperature does not change which token has the highest logit; it changes how sharply that preference is expressed.</p>
+<hr>
+<h2>Question 31 — Top-k and top-p filtering</h2>
+<p>Given p = (0.50, 0.30, 0.15, 0.05).</p>
+<p><strong>(a) Top-k with k = 2:</strong> retain tokens 1 and 2 (probabilities 0.50 and 0.30).</p>
+<p><strong>(b) Renormalise retained set:</strong></p>
+<pre><code>
+sum = 0.80
+p' = (0.50/0.80, 0.30/0.80) = (0.625, 0.375)
+</code></pre>
+<p><strong>(c)</strong> Top-k sampling samples randomly among the k retained tokens according to their renormalised probabilities, so it preserves diversity. Simply selecting the most probable token is greedy decoding: deterministic and always the argmax. Top-k can still pick a lower-probability token; greedy never does.</p>
+<p><strong>(d) Top-p (nucleus) with threshold 0.70:</strong></p>
+<pre><code>
+sorted cumulative: 0.50, 0.80, 0.95, 1.00
+smallest set with cumulative &gt;= 0.70 is {token 1, token 2} (cum 0.80)
+</code></pre>
+<p><strong>(e) Top-p with threshold 0.90:</strong></p>
+<pre><code>
+cumulative: 0.50 &lt; 0.90, 0.80 &lt; 0.90, 0.95 &gt;= 0.90
+retain {token 1, token 2, token 3}
+</code></pre>
+<p><strong>(f) Renormalise the 0.90 set:</strong></p>
+<pre><code>
+sum = 0.95
+p' = (0.50/0.95, 0.30/0.95, 0.15/0.95)
+   = (10/19, 6/19, 3/19)
+   ~ (0.5263, 0.3158, 0.1579)
+</code></pre>
+<p><strong>(g)</strong> Top-k fixes the NUMBER of retained tokens (k), regardless of how concentrated the distribution is. Top-p fixes the cumulative PROBABILITY mass, so the number of retained tokens adapts: fewer tokens for peaked distributions, more for flat ones.</p>
+<p><strong>(h)</strong> Both only reshape the sampling distribution. They do not verify facts, logic or truth, so a high-probability sample can still be false or incoherent. Correctness requires knowledge and verification, not just decoding control.</p>
+<p>*Reflection prompt:* Top-k controls breadth; top-p controls mass. Neither controls truth.</p>
+<hr>
+<h2>Question 32 — Repetition control and constrained decoding</h2>
+<p>Given logits zA = 3, zB = 2, zEOS = 1. Rule: subtract 2 from A.</p>
+<p><strong>(a) Greedy before the rule:</strong> A (3 is largest).</p>
+<p><strong>(b) Modified logits:</strong> zA = 3 - 2 = 1; zB = 2; zEOS = 1.</p>
+<p><strong>(c) Greedy after the rule:</strong> B (2 is now largest).</p>
+<p><strong>(d)</strong> A repetition penalty lowers the logits of tokens that already appeared, so they become less likely to be chosen again. This reduces loops and encourages more diverse, informative text.</p>
+<p><strong>(e)</strong> It can harm when repetition is REQUIRED: exact quotations, code with repeated identifiers or keywords, JSON repeated keys at different nesting, names, or legitimate patterns ("ha ha ha", "very very"). Penalising them can distort the intended content.</p>
+<p><strong>(f)</strong> Constrained/grammar-based decoding restricts the allowed token set at each step to those consistent with a schema (e.g. JSON with fields label and score, correct quotes, colon and value types). The sampler then cannot emit syntactically invalid structures.</p>
+<p><strong>(g)</strong> Syntactic validity means the output follows the grammar/format (valid JSON). Factual correctness means the values and statements are true. A perfectly formatted JSON object can contain wrong labels or scores.</p>
+<p>*Reflection prompt:* Decoding constraints can guarantee form, but not truth.</p>
+<hr>
+<h2>Question 33 — Instruction fine-tuning and adapters</h2>
+<p><strong>(a)</strong> Pretraining is self-supervised next-token/MLM training on large unlabelled corpora; it builds general language knowledge. Supervised instruction fine-tuning trains on (prompt, response) pairs to make the model follow instructions and adopt the desired response format.</p>
+<p><strong>(b) Conditional NLL objective:</strong></p>
+<pre><code>
+L = - (1/N) * sum_(i=1..N) log p_theta( y_i | x_i )
+</code></pre>
+<p>(token-level: sum over response tokens</p>
+<ul><li>log p_theta( y_(i,t) | x_i, y_(i,&lt;t) )).</li></ul>
+<p><strong>(c)</strong> The pretrained weights already encode language and knowledge. Fine-tuning only adjusts them toward instruction-following behaviour, which is far cheaper than pretraining from scratch and preserves the base capabilities.</p>
+<p><strong>(d)</strong> Full fine-tuning updates all parameters. Parameter-efficient fine-tuning freezes the base model and trains a small number of new parameters (adapters, LoRA, prefixes), greatly reducing memory and storage.</p>
+<p><strong>(e)</strong> D projects d -&gt; r and U projects r -&gt; d. The bottleneck dimension r controls adapter capacity: small r means few parameters and a compressed adaptation; larger r is more expressive but less efficient.</p>
+<p><strong>(f)</strong> Ignoring biases:</p>
+<pre><code>
+D: r * d parameters
+U: d * r parameters
+total = 2 r d
+</code></pre>
+<p><strong>(g)</strong> d = 128, r = 8:</p>
+<pre><code>
+adapter: 2 * 8 * 128 = 2,048 parameters
+full 128x128 matrix: 16,384 parameters
+</code></pre>
+<p>The adapter uses 8 times fewer parameters.</p>
+<p><strong>(h)</strong> One frozen base model can be shared by many tasks, each with a tiny task-specific adapter. Adapters are cheap to store, swap and train, and the base is not duplicated.</p>
+<p>*Reflection prompt:* PEFT changes WHERE the task-specific capacity lives, not the base knowledge.</p>
+<hr>
+<h2>Question 34 — LoRA and quantisation</h2>
+<p>W0 in R^(dout x din), Delta W = B A, B in R^(dout x r), A in R^(r x din).</p>
+<p><strong>(a)</strong> Delta W = (dout x r)(r x din) = <strong>dout x din</strong>.</p>
+<p><strong>(b) Parameter count:</strong></p>
+<pre><code>
+A: r * din
+B: dout * r
+total = r din + r dout = r(din + dout)
+</code></pre>
+<p><strong>(c)</strong> A full update of W0 has dout * din parameters. LoRA has r(din + dout), which is much smaller when r is much smaller than min(din, dout).</p>
+<p><strong>(d)</strong> din = 256, dout = 128, r = 8:</p>
+<pre><code>
+LoRA  = 8 * (256 + 128) = 8 * 384 = 3,072
+full  = 256 * 128 = 32,768
+ratio = 32,768 / 3,072 = 10.67
+</code></pre>
+<p><strong>(e)</strong> Delta W = B A has rank at most r. Small r means fewer trainable parameters but the update is restricted to a low-rank subspace, so it may be unable to represent complex full-rank changes and can underfit difficult adaptations.</p>
+<p><strong>(f)</strong> 10^6 weights:</p>
+<pre><code>
+16-bit (2 bytes): 2,000,000 bytes ~ 2 MB
+ 8-bit (1 byte) : 1,000,000 bytes ~ 1 MB
+</code></pre>
+<p>8-bit storage halves the memory (ignoring overhead).</p>
+<p><strong>(g)</strong> Quantisation reduces the numerical precision of stored weights (e.g. 16 -&gt; 8 or 4 bits), saving memory and possibly speeding up compute at the cost of approximation. LoRA is a parameter-efficient TRAINING method: it freezes the base and learns a low-rank additive update. They are orthogonal and can be combined.</p>
+<p><strong>(h)</strong> In QLoRA-style setups, the base model is quantised and frozen (e.g. 4-bit), and trainable LoRA adapters are added and trained in higher precision. This gives near full fine-tuning quality with much lower memory.</p>
+<p>*Reflection prompt:* LoRA reduces trainable parameters; quantisation reduces storage precision. They attack different costs.</p>
+<hr>
+<h2>Question 35 — RLHF and DPO</h2>
+<p>Given a prompt x, preferred response y+, dispreferred y-.</p>
+<p><strong>(a)</strong> The pair (x, y+, y-) says: for prompt x, humans prefer y+ over y-. It is relative preference information, not an absolute quality score.</p>
+<p><strong>(b) RLHF stages:</strong></p>
+<pre><code>
+1. Supervised fine-tuning (SFT) on demonstration data.
+2. Collect human preference comparisons and train a reward model r(x,y).
+3. Optimise the policy pi_theta with RL (e.g. PPO) to maximise reward,
+   with a KL penalty to a reference policy pi_ref.
+</code></pre>
+<p><strong>(c)</strong> A reference model / KL regularisation keeps the policy close to the pretrained/SFT model, preventing drift into degenerate text, preserving fluency and diversity, and reducing reward hacking (exploiting imperfections in the reward model).</p>
+<p><strong>(d)</strong> The preferred term is ln( pi_theta(y+|x) / pi_ref(y+|x) ), measuring how much more the policy favours y+ than the reference does. The dispreferred term is the analogous log-ratio for y-. DPO increases the preferred relative likelihood and decreases the dispreferred one.</p>
+<p><strong>(e)</strong> beta = 1, ratios 2 and 1/2:</p>
+<pre><code>
+inside = ln(2) - ln(1/2) = ln 2 + ln 2 = 2 ln 2 = ln 4 ~ 1.3863
+sigmoid(ln 4) = 4 / (1 + 4) = 4/5 = 0.8
+L_DPO = -ln(0.8) = ln(1.25) ~ 0.2231
+</code></pre>
+<p><strong>(f)</strong> Increasing pi_theta(y+|x) raises the first log-ratio; decreasing pi_theta(y-|x) raises the subtracted term. Both increase the argument of the sigmoid, pushing sigmoid closer to 1 and reducing -ln(sigmoid).</p>
+<p><strong>(g)</strong> RLHF trains an explicit reward model and then optimises a policy against it with RL. DPO skips the explicit reward model and RL loop, optimising a direct preference loss on the policy's log-probabilities relative to a reference model.</p>
+<p><strong>(h)</strong> Preferences capture human judgments about style, helpfulness and safety, not factual truth. The model can still hallucinate, compute incorrectly or be sycophantic; preference optimisation does not verify facts.</p>
+<p><strong>(i)</strong> Pretraining builds broad language knowledge and capabilities. Instruction fine-tuning teaches the model to follow prompts and produce the desired format. Preference-based post-training aligns outputs with human preferences (helpfulness, harmlessness, style). The stages are complementary: knowledge, behaviour, then alignment.</p>
+<p>*Reflection prompt:* Pretraining = knowledge, SFT = behaviour, preference tuning = alignment.</p>
+<hr>
+<h1>Part 3 — Formula Card and Self-Test</h1>
+<h2>3.1 Shapes</h2>
+<pre><code>
+X                    T x d
+batch                B x T x d
+Q, K                 T x dk
+V                    T x dv
+scores Q K^T         T x T
+A = softmax          T x T   (rows sum to 1)
+AV                   T x dv
+multi-head concat    T x d
+WO                   d x d
+cross-attn (dec-&gt;enc) Q: T_dec x dk, K/V: T_enc x dk/dv, scores T_dec x T_enc
+</code></pre>
+<h2>3.2 Core formulas</h2>
+<pre><code>
+scaled score           = (q . k) / sqrt(dk)
+softmax(z)_i           = exp(z_i) / sum_j exp(z_j)
+temperature            = softmax(z / tau)
+multi-head dk = dv     = d / h
+attention params       = 4 d^2 + 4 d  (four d x d matrices with biases)
+FFN params             = d*hidden + hidden + hidden*d + d
+attention compute      = O(T^2 d)
+projection compute     = O(T d^2)
+attention score memory = O(h T^2)
+KV cache scalars       = 2 L T d
+autoregressive p(x)    = product_t p(x_t | x_&lt;t)
+NLL                    = -ln p ; per-token = NLL / T
+adapter params         = 2 r d
+LoRA params            = r (din + dout)
+quantised memory       = num_weights * bits / 8 bytes
+DPO loss               = -ln sigmoid(beta [ ln(pi(y+)/pi_ref(y+)) - ln(pi(y-)/pi_ref(y-)) ])
+</code></pre>
+<h2>3.3 Ten common mistakes</h2>
+<ol><li>Forgetting that attention rows (not columns) are normalised.</li><li>Mixing token count T with model dimension d in shape answers.</li><li>Forgetting the 1/sqrt(dk) scaling.</li><li>Applying softmax before masking instead of adding -inf before softmax.</li><li>Using the wrong mask: causal is lower-triangular; padding is per-example.</li><li>Saying FFN mixes tokens. It is position-wise; only attention mixes tokens.</li><li>Putting positional encodings into the parameter count (sinusoidal ones are fixed).</li><li>Forgetting biases in parameter counts.</li><li>Confusing top-k (fixed count) with top-p (fixed cumulative mass).</li><li>Confusing equivariance (output permutes) with invariance (output unchanged).</li></ol>
+<h2>3.4 Self-test (answers in brackets)</h2>
+<ol><li>X is 10 x 6, WQ is 6 x 3. Shape of Q? (10 x 3)</li><li>Q is 10 x 3, K is 10 x 3. Shape of QK^T? (10 x 10)</li><li>T = 256, h = 4, d = 64. Per-head dk? (16). Score entries over all heads? (262,144)</li><li>T = 512 scores at 2 bytes, no heads? (512^2*2 = 524,288 bytes = 512 KiB)</li><li>Softmax of (0, ln 3, ln 6)? (1/10, 3/10, 6/10)</li><li>Causal mask row 3 of 4 allows which positions? (1, 2, 3)</li><li>d = 4 sinusoidal PE at p = 0? ((0,1,0,1))</li><li>u = (2,4,6), f(u) = (1,1,1). Residual r? ((3,5,7)); mean? (5)</li><li>2x2 patches on a 32x32 image: how many patches? (256)</li><li>LoRA din=512, dout=256, r=4: parameters? (4*768 = 3072)</li><li>DPO with beta=1 and ratios 3 and 1/3: loss? (inside = ln9, sigmoid(ln9)=0.9, loss = -ln0.9)</li><li>KV cache L=2, T=256, d=32: scalars? (2*2*256*32 = 32,768)</li></ol>
+<hr>
+<p>All numerical results above were independently verified by direct computation.</p>
+</main></body></html>
