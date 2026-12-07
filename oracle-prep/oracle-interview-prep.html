@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Interview Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, focused; ten days to the interviews
+   IDEA a candidate's dossier: the funnel of rounds, a ten-day timetable, then one binder tab per round
+   PICTURE the funnel 45 → 20 → 7 → 4 as bars, each labelled with what that round tests
+   COLOUR white / black, concrete #d8d8d4 planes, safety yellow only on progress and the funnel's last bar; night #1a1a19
+   TYPE Hanken Grotesk 500/700 + JetBrains Mono for code
+   LAYOUT laptop: title and funnel across the top, plan below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ecebe7);--mute:light-dark(#5a5955,#a9a8a2);--plane:light-dark(#d8d8d4,#2a2a28);--soft:light-dark(#f1f1ee,#222220);--line:light-dark(#c9c9c4,#3a3a37);--yel:#ffe600;--code:light-dark(#f4f4f1,#121211)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700;margin-bottom:8px}
+h3{font-size:20px;font-weight:700}
+p{margin:.4em 0 .8em;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--soft)}
+.lede{color:var(--mute);font-size:17px;max-width:62ch}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+nav.scroll a{flex:none;text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px}
+nav.scroll a:hover{background:var(--plane)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.meter{display:flex;align-items:center;gap:14px;margin:14px 0 4px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:14px;background:var(--plane);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--yel);border-right:2px solid #111;transition:width .4s}
+.meter b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.start{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+input,button{font:inherit;font-size:16px}
+input[type=time],input[type=search]{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=search]{width:min(100%,420px)}
+button{min-height:40px;padding:6px 14px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--plane)}
+:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+.plan{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.plan li{display:grid;grid-template-columns:5.4em 44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.plan .t{font-size:26px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan .t small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px}
+.plan h3{font-size:18px}
+.plan p{margin:.2em 0 0;color:var(--mute);font-size:15.5px}
+.plan li.done h3{text-decoration:line-through;text-decoration-thickness:2px}
+.plan li.done .t{color:var(--mute)}
+.plan li.now{background:linear-gradient(90deg,color-mix(in srgb,var(--yel) 30%,transparent),transparent 70%)}
+.ck{width:26px;height:26px;margin:2px 0 0;accent-color:#111;cursor:pointer}
+.panel{background:var(--plane);border-radius:12px;padding:20px 20px 12px}
+.panel ol{margin:8px 0 12px;padding-left:1.2em}
+.panel li{margin:6px 0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.panel table td,.panel table th{border-color:color-mix(in srgb,var(--ink) 18%,transparent)}
+.scroll{overflow-x:auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.9em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.5;overflow-x:auto;margin:0}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.codebox{position:relative;margin:10px 0}
+.codebox button{position:absolute;top:8px;right:8px;min-height:32px;padding:2px 10px;font-size:13px}
+.dec td:first-child{width:46%}
+.dec a{font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.card .cx{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.card .when{font-size:15.5px;margin:4px 0}
+.probs{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.probs li{display:flex;align-items:center;gap:10px;font-size:15.5px}
+.probs input{width:20px;height:20px;accent-color:#111;flex:none}
+.star{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font-weight:500;list-style-position:outside;margin-left:1.1em}
+details .ans{margin:8px 0 2px 1.1em;color:var(--ink);max-width:80ch}
+details .tag{display:inline-block;font-size:13px;color:var(--mute);margin-right:8px;min-width:3.4em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;margin-top:14px}
+.cols ul{padding-left:1.2em;margin:6px 0}
+.cols li{margin:5px 0}
+.note{font-size:14px;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.plan li{grid-template-columns:4.4em 36px minmax(0,1fr)}.plan .t{font-size:21px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.dec td:first-child{width:auto}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+.fun{display:grid;gap:10px;margin-top:22px}
+.fun .row{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:14px;align-items:center}
+.fun .lab{font-weight:700;line-height:1.2}
+.fun .lab small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.fun .track{position:relative}
+.fun .fill{height:46px;background:var(--plane);border-radius:6px;display:flex;align-items:center;padding:0 12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fun .row:last-child .fill{background:var(--yel);color:#111}
+.fun .what{font-size:15px;color:var(--mute);margin-top:4px}
+.days{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.days li{display:grid;grid-template-columns:6.2em 44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.days .d{font-size:24px;font-weight:700;line-height:1;white-space:nowrap}
+.days .d small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px}
+.days h3{font-size:18px}
+.days ul{margin:4px 0 0;padding-left:1.1em;color:var(--mute);font-size:15.5px}
+.days li.done h3{text-decoration:line-through}
+.days li.today{background:linear-gradient(90deg,color-mix(in srgb,var(--yel) 30%,transparent),transparent 70%)}
+.plist td:first-child{width:28px}
+.plist input{width:20px;height:20px;accent-color:#111}
+.badge{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:6px;white-space:nowrap}
+.badge.s{background:var(--yel);color:#111;border-color:#111}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;padding:8px 0 8px 2.4em;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
+@media(max-width:600px){.fun .row{grid-template-columns:minmax(0,1fr)}.days li{grid-template-columns:4.8em 36px minmax(0,1fr)}.days .d{font-size:20px}}
+</style>
+</head>
+<body>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#rounds">Rounds</a>
+  <a href="#plan">10-day plan</a>
+  <a href="#protocol">How to talk</a>
+  <a href="#senior">Senior's questions</a>
+  <a href="#dsa">DSA list</a>
+  <a href="#puzzles">Puzzles</a>
+  <a href="#output">Output prediction</a>
+  <a href="#oop">OOP</a>
+  <a href="#sql">SQL &amp; DBMS</a>
+  <a href="#django">Django / REST</a>
+  <a href="#you">Resume &amp; HR</a>
+</nav>
+
+<header class="band" id="rounds">
+ <div class="wrap">
+  <h1>Oracle interviews: ten days to get through three technical rounds</h1>
+  <p class="lede">In last year's process, 45 students started Round 1 and 4 reached HR. Each round cut people for a different reason. Round 1 cut people who didn't dry-run their code or couldn't back up their resume. Round 2 cut people stuck on puzzles and predicting code output. Round 3 cut people who couldn't adapt when a familiar problem got a twist. Your OA had a Django REST task this year, so expect backend questions about your projects too.</p>
+  <div class="fun" id="funnel"></div>
+  <p class="note">Student counts are from your senior's write-up of last year's drive. This year's round structure may differ.</p>
+ </div>
+</header>
+
+<section class="band alt" id="plan">
+ <div class="wrap">
+  <h2>Ten days, one theme a day</h2>
+  <p>Each day mixes <b>DSA (about 3 h)</b>, <b>one round-specific skill (about 2 h)</b> and <b>20 minutes of puzzles</b>. The plan starts today, 5 Dec. If the interview date moves, the days still run in order. Ticks are saved in this browser.</p>
+  <div class="meter"><div class="bar" aria-hidden="true"><i id="pbar"></i></div><b id="ptext">0 of 10 days</b></div>
+  <ol class="days" id="days"></ol>
+ </div>
+</section>
+
+<section class="band" id="protocol">
+ <div class="wrap">
+  <h2>How to talk through a problem (fixes your senior's two mistakes)</h2>
+  <div class="cols">
+   <div>
+    <p>Your senior lost points for <b>a missing base case</b>, which the interviewer caught with a dry run, and for <b>an SQL query that could have been simpler</b>. Both are habits, so drill this sequence every day until it's automatic:</p>
+    <ol class="steps">
+      <li><b>Repeat the problem</b> in your own words and ask about the input: size, negatives, duplicates, empty input, whether it's sorted.</li>
+      <li><b>Work one example by hand</b>, out loud, before you write any code.</li>
+      <li><b>State the brute force</b> and its complexity in one line. That proves you understand the problem.</li>
+      <li><b>Optimise</b>: "the repeated work is…, so I'll use…". Get a nod from the interviewer before coding.</li>
+      <li><b>Write the base cases and guards first</b>: empty input, n = 1, numRows = 1 and so on. Then write the main logic.</li>
+      <li><b>Dry-run your own code</b> on the example and on one edge case, line by line, tracking the variables in a small table.</li>
+      <li><b>State the time and space complexity</b> and one possible improvement.</li>
+    </ol>
+   </div>
+   <div class="card">
+    <h3>Phrases that keep you talking</h3>
+    <ul>
+      <li>"Let me check whether the input can be empty…"</li>
+      <li>"The brute force is O(n²) because…; I think we can drop it to O(n) using…"</li>
+      <li>"I'm stuck between X and Y. X fails on [case], so let me try Y."</li>
+      <li>"Let me trace this with [1, 2, 2] before I say it works."</li>
+    </ul>
+    <h3>If you're stuck for 3 minutes</h3>
+    <p>Say what you know, ask for a hint, and take it. Interviewers score how you think, and using a hint well counts in your favour.</p>
+    <h3>For SQL: the simplest query that's correct</h3>
+    <p>Before you write, ask yourself: can a <code>GROUP BY</code> replace this subquery? Can a window function replace a self-join? Can <code>NOT EXISTS</code> replace <code>NOT IN</code>? Write the short version first.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="senior">
+ <div class="wrap">
+  <h2>Your senior's questions, solved the way an interviewer wants</h2>
+  <p>Oracle interviewers tend to reuse questions; the Round 3 interviewer asked the same one every year. Solve each yourself first, then compare.</p>
+  <div class="grid2" id="seniorCards"></div>
+ </div>
+</section>
+
+<section class="band" id="dsa">
+ <div class="wrap">
+  <h2>The interview DSA list: 50 problems, grouped by pattern</h2>
+  <p>★ marks your senior's questions and the problems Oracle asks most. The OA templates page covers the patterns; here, solve on <b>paper first</b>, dry-run, then type. Aim for 5 to 6 a day.</p>
+  <div class="chips" id="dsaChips"></div>
+  <div class="scroll"><table class="plist"><thead><tr><th></th><th>Problem</th><th>Pattern</th><th>Interview angle</th></tr></thead><tbody id="dsaBody"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band alt" id="puzzles">
+ <div class="wrap">
+  <h2>Puzzles: say your reasoning out loud</h2>
+  <p>For puzzles, interviewers grade how you reason more than the final number. Start with the smallest case, find the pattern, then generalise. Try each for 5 minutes before opening the answer.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>Time, speed, distance: the six formulas</h3>
+      <ul>
+        <li>km/h → m/s: multiply by <b>5/18</b>. m/s → km/h: multiply by 18/5.</li>
+        <li>Average speed over <b>equal distances</b> at x and y: <b>2xy / (x + y)</b>, not (x + y)/2.</li>
+        <li>Relative speed: <b>x − y</b> in the same direction, <b>x + y</b> in opposite directions.</li>
+        <li>Train passing a pole: L / s. Passing a platform: (L + P) / s. Two trains: (L₁ + L₂) / relative speed.</li>
+        <li>Boats: downstream = u + v, upstream = u − v, so u = (down + up)/2 and v = (down − up)/2.</li>
+        <li>A and B start together, meet, then take t₁ and t₂ to finish: <b>S_A / S_B = √(t₂ / t₁)</b>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Worked TSD examples</h3>
+      <ul>
+        <li>A 150 m train at 54 km/h crosses a 250 m platform. 54 × 5/18 = 15 m/s, so 400 / 15 = <b>26.7 s</b>.</li>
+        <li>You go at 30 km/h and return at 20 km/h. Average = 2·30·20 / 50 = <b>24 km/h</b>.</li>
+        <li>Two trains 100 km apart head towards each other at 40 and 60 km/h, and a bird flies between them at 80 km/h. They meet in 1 h, so the bird flies <b>80 km</b>. Don't sum the infinite series.</li>
+        <li>A boat goes 24 km downstream in 2 h and 24 km upstream in 3 h. Down = 12 and up = 8, so u = 10 and v = 2.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:24px">Classic interview puzzles</h3>
+  <div id="pzList"></div>
+ </div>
+</section>
+
+<section class="band" id="output">
+ <div class="wrap">
+  <h2>Output prediction: compile error, runtime error, or output?</h2>
+  <p>Round 2 included these last year. Decide which of the three it is <b>before</b> you look for the output. Most traps are access specifiers, missing virtual functions, slicing, overflow and Java's string pool.</p>
+  <div class="chips" id="outChips"></div>
+  <div id="outList"></div>
+ </div>
+</section>
+
+<section class="band alt" id="oop">
+ <div class="wrap">
+  <h2>OOP: the "quite simple" problem, done properly</h2>
+  <div class="cols">
+    <div>
+      <p>The usual ask is "model X with classes": shapes, employees and salary, a bank account, a parking lot, a library. Use the four pillars on purpose and say which one you're using as you write.</p>
+      <div class="codebox"><button data-copy="oopCode">Copy</button><pre><code id="oopCode"></code></pre></div>
+    </div>
+    <div class="card">
+      <h3>SOLID, one line each</h3>
+      <ul>
+        <li><b>S</b>ingle responsibility: a class has one reason to change.</li>
+        <li><b>O</b>pen/closed: add a new Shape without editing existing code.</li>
+        <li><b>L</b>iskov: a subclass works anywhere its base is expected. A Square that breaks Rectangle's setWidth is the classic violation.</li>
+        <li><b>I</b>nterface segregation: several small interfaces beat one fat one.</li>
+        <li><b>D</b>ependency inversion: depend on abstractions, and inject them.</li>
+      </ul>
+      <h3>Low-level design in 5 steps (parking lot, library, elevator)</h3>
+      <ol>
+        <li>Requirements and actors (spend 2 minutes asking).</li>
+        <li>Nouns become classes, verbs become methods.</li>
+        <li>Relationships: is-a means inheritance, has-a means composition. Prefer composition.</li>
+        <li>Write 3 or 4 class skeletons with their key methods.</li>
+        <li>Name one pattern where it fits: Strategy for pricing, Singleton for the lot, Factory for vehicles.</li>
+      </ol>
+    </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="sql">
+ <div class="wrap">
+  <h2>SQL and DBMS, at interview depth</h2>
+  <p>Last year's Round 1 SQL question was "simple". The marks went to writing it <b>simply</b>. Each pair below shows a long version and the short one interviewers want.</p>
+  <div id="sqlList"></div>
+  <h3 style="margin-top:26px">DBMS questions interviewers follow up on</h3>
+  <div id="dbList"></div>
+ </div>
+</section>
+
+<section class="band alt" id="django">
+ <div class="wrap">
+  <h2>Django and REST: new this year, so be ready</h2>
+  <p>Your OA had a Django REST task, so expect "how does a request flow through Django?" or "why is this endpoint slow?". Know the code below well enough to write it on paper.</p>
+  <div class="cols">
+    <div><div class="codebox"><button data-copy="drfCode">Copy</button><pre><code id="drfCode"></code></pre></div></div>
+    <div id="djList"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="you">
+ <div class="wrap">
+  <h2>Your resume, your stories, HR</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>60-second introduction (fill in yours)</h3>
+      <ol>
+        <li>Name, branch, college, one line on what you enjoy building.</li>
+        <li><b>ScholarDive</b>: what it does in one line, plus the stack (backend APIs, MongoDB, Qdrant) and one number (latency, users, documents).</li>
+        <li><b>Unreal MCP server</b>: what it lets an AI client do in Unreal, in one line.</li>
+        <li>Strengths: C++ for DSA, Python for ML, JS and Django for web.</li>
+        <li>Why Oracle: databases and backend systems at scale match what you've been building.</li>
+      </ol>
+      <p class="note">Practise it out loud 5 times and time it. Stop at 75 seconds.</p>
+    </div>
+    <div class="card">
+      <h3>Every adjective on your CV needs a story</h3>
+      <p>Your senior wrote "Adjustability" on their CV and couldn't give an example. Prepare one STAR story (Situation, Task, Action, Result, about 90 seconds) for each of these:</p>
+      <ul>
+        <li>A time plans changed suddenly and you adapted</li>
+        <li>A disagreement with a teammate and how it ended</li>
+        <li>A bug or failure you owned and fixed</li>
+        <li>Learning a new technology fast under a deadline</li>
+        <li>Leading or taking initiative without being asked</li>
+        <li>Each soft skill written on your CV</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:26px">Project defense: the questions to rehearse</h3>
+  <div id="projList"></div>
+  <div class="cols" style="margin-top:22px">
+    <div>
+      <h3>End of the interview</h3>
+      <ul>
+        <li><b>"Rate your interview"</b> (asked last year): be honest and specific. "About 7 out of 10. My approaches were right, but I missed the base case in the zigzag problem until you gave the test case. I've started writing base cases first because of it."</li>
+        <li>Questions to ask them: "What does a new graduate's first project look like on your team?" "Which part of the stack would I touch first?" "What separates people who do well in their first year?"</li>
+      </ul>
+    </div>
+    <div>
+      <h3>HR round</h3>
+      <ul>
+        <li>Know the offer breakdown: base pay, joining bonus and the RSU vesting schedule. Ask how relocation to the job location works.</li>
+        <li>"Why Oracle?", "Are you open to any team?", "Do you plan to study further?": answer with commitment and keep it short.</li>
+        <li>Other offers or exams: be truthful, and don't use them as leverage in campus HR.</li>
+      </ul>
+    </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band alt"><div class="wrap">Problem links go to LeetCode. Ticks are saved only in this browser.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('iv:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('iv:'+k,JSON.stringify(v))}catch(e){}}};
+const lc=s=>'https://leetcode.com/problems/'+s+'/';
+const qa=(id,list)=>{document.getElementById(id).innerHTML=list.map(q=>`<details><summary>${q[0]}</summary><div class="ans">${q[1]}</div></details>`).join('')};
+const codeBlock=(id,code)=>`<div class="codebox"><button data-copy="${id}">Copy</button><pre><code id="${id}">${esc(code)}</code></pre></div>`;
+
+/* funnel */
+const F=[['Round 1',45,'Resume, intro','Resume walkthrough, soft-skill story, 2 DSA problems (Zigzag, Longest Valid Parentheses), 1 SQL query'],
+ ['Round 2',20,'about 80 min','Restore IP Addresses, 2 puzzles (one on time, speed and distance), output prediction, a simple OOP problem'],
+ ['Round 3',7,'Senior engineer','Sudoku solver without backtracking, plus 2 easy puzzles'],
+ ['HR',4,'Formalities','Joining process and package breakdown']];
+document.getElementById('funnel').innerHTML=F.map(f=>`<div class="row"><div class="lab">${f[0]}<small>${f[2]}</small></div><div class="track"><div class="fill" style="width:${Math.max(f[1]/45*100,22)}%">${f[1]} students</div><div class="what">${f[3]}</div></div></div>`).join('');
+
+/* plan */
+const D=[
+ ['Resume and stories','Write your 60-second intro and say it out loud 5 times','Write a STAR story for every soft skill on your CV','List every claim on your CV and how you would prove each one','Light day: you just finished the OA'],
+ ['Strings and stacks (Round 1)','Zigzag ★, Longest Valid Parentheses ★, Valid Parentheses, Longest Palindromic Substring, Decode String','Run the talk-through sequence on every problem, out loud','Puzzles 1 to 4'],
+ ['Recursion and backtracking','Restore IP Addresses ★, Generate Parentheses, N-Queens, Valid Sudoku, Sudoku Solver with backtracking','Then the Round 3 twist: Sudoku without backtracking (constraint propagation)','Puzzles 5 to 8'],
+ ['Arrays, two pointers, sliding window','Trapping Rain Water ★, Product of Array Except Self, Next Permutation, Spiral Matrix, Minimum Window Substring','Time, speed and distance: all the worked examples','Puzzles 9 to 12'],
+ ['Linked lists and trees','Reverse Nodes in k-Group, LRU Cache ★, LCA ★, Zigzag Level Order, Serialize/Deserialize Binary Tree','Output prediction: all C++ snippets','OOP: model shapes and a parking lot on paper'],
+ ['Graphs (like your OA question)','Course Schedule II, Clone Graph, Word Ladder, Rotting Oranges, Network Delay Time','Output prediction: Java and Python snippets','Puzzles 13 to 16'],
+ ['Dynamic programming','Edit Distance, Coin Change, Word Break, LIS, Maximal Square, Longest Palindromic Subsequence','SQL: all pairs on paper, short version only','Puzzles 17 to 20'],
+ ['Backend: DBMS, Django, projects','DBMS follow-ups (indexes, isolation, MVCC, normalisation)','Django and REST questions; write the DRF code from memory','Draw the ScholarDive and MCP server architecture; answer the project questions out loud'],
+ ['Mock interview day','Mock Round 1 (45 min): intro, resume, 2 DSA problems, 1 SQL query. Ask me, a friend or a senior to run it','Mock Round 2: Restore IP, 2 puzzles, 5 output snippets','Write down every mistake'],
+ ['Revise and rest','Re-solve every ★ problem from memory, without running the code','Re-read your mistakes list, SOLID, isolation levels and the TSD formulas','Iron your clothes, print your resume, sleep early']
+];
+const done=store.get('days',[]);
+const start=new Date(2026,11,5);
+const today=new Date();today.setHours(0,0,0,0);
+function drawDays(){
+  document.getElementById('days').innerHTML=D.map((d,i)=>{const dt=new Date(start);dt.setDate(start.getDate()+i);
+   const isT=dt.getTime()===today.getTime();
+   const lbl=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+   return `<li class="${done.includes(i)?'done':''}${isT?' today':''}"><span class="d">Day ${i+1}<small>${lbl}${isT?' (today)':''}</small></span><input type="checkbox" class="ck" data-i="${i}" ${done.includes(i)?'checked':''} aria-label="Mark day ${i+1} done"><div><h3>${esc(d[0])}</h3><ul>${d.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></li>`}).join('');
+  document.getElementById('pbar').style.width=(done.length/D.length*100)+'%';
+  document.getElementById('ptext').textContent=done.length+' of '+D.length+' days';
+}
+document.getElementById('days').addEventListener('change',e=>{const i=+e.target.dataset.i;if(Number.isNaN(i))return;const k=done.indexOf(i);if(e.target.checked&&k<0)done.push(i);if(!e.target.checked&&k>=0)done.splice(k,1);store.set('days',done);drawDays()});
+drawDays();
+
+/* senior questions */
+const SQ=[
+ {t:'LC 6: Zigzag Conversion (Round 1)',s:'zigzag-conversion',n:`The base case your senior missed: <b>numRows = 1</b>. Without it, dir flips between +1 and -1 at row 0 and the index goes negative. Also return early when numRows ≥ s.size(). O(n) time, O(n) space for the output.`,c:`string convert(string s, int numRows) {
+    if (numRows == 1 || numRows >= (int)s.size()) return s;   // the missed guard
+    vector<string> rows(numRows);
+    int r = 0, dir = 1;
+    for (char ch : s) {
+        rows[r] += ch;
+        if (r == 0) dir = 1;
+        else if (r == numRows - 1) dir = -1;
+        r += dir;
+    }
+    string res;
+    for (auto& row : rows) res += row;
+    return res;
+}
+// dry run "PAYPALISHIRING", 3 rows -> "PAHNAPLSIIGYIR"`},
+ {t:'LC 32: Longest Valid Parentheses (Round 1)',s:'longest-valid-parentheses',n:`Give the stack solution first, because it's easy to explain. Then offer the <b>O(1)-space two-pass counter</b>: scan left to right, resetting when close &gt; open, then right to left, resetting when open &gt; close. The second pass catches cases like "(()".`,c:`// Stack: O(n) time, O(n) space
+int longestValidParentheses(string s) {
+    stack<int> st; st.push(-1);          // index before the current valid run
+    int best = 0;
+    for (int i = 0; i < (int)s.size(); i++) {
+        if (s[i] == '(') st.push(i);
+        else {
+            st.pop();
+            if (st.empty()) st.push(i);  // unmatched ')': new base
+            else best = max(best, i - st.top());
+        }
+    }
+    return best;
+}
+
+// Two counters: O(n) time, O(1) space
+int longestValid2(const string& s) {
+    int open = 0, close = 0, best = 0, n = s.size();
+    for (int i = 0; i < n; i++) {
+        s[i] == '(' ? open++ : close++;
+        if (open == close) best = max(best, 2 * close);
+        else if (close > open) open = close = 0;
+    }
+    open = close = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        s[i] == '(' ? open++ : close++;
+        if (open == close) best = max(best, 2 * open);
+        else if (open > close) open = close = 0;
+    }
+    return best;
+}`},
+ {t:'LC 93: Restore IP Addresses (Round 2)',s:'restore-ip-addresses',n:`Backtracking over 4 parts of length 1 to 3. The interview points are in the <b>pruning rules</b>: no leading zeros ("0" is fine, "01" isn't), each part ≤ 255, and the remaining length must fit (between parts left and 3 × parts left). At most 3⁴ = 81 branches, so it's O(1) for bounded input.`,c:`vector<string> res;
+void go(const string& s, int i, int parts, string cur) {
+    int left = s.size() - i;
+    if (parts == 4) {
+        if (left == 0) res.push_back(cur.substr(0, cur.size() - 1)); // drop last '.'
+        return;
+    }
+    if (left < 4 - parts || left > 3 * (4 - parts)) return;        // prune
+    for (int len = 1; len <= 3 && i + len <= (int)s.size(); len++) {
+        string p = s.substr(i, len);
+        if (len > 1 && p[0] == '0') break;       // leading zero
+        if (stoi(p) > 255) break;                // longer parts only get bigger
+        go(s, i + len, parts + 1, cur + p + ".");
+    }
+}
+vector<string> restoreIpAddresses(string s) { res.clear(); go(s, 0, 0, ""); return res; }`},
+ {t:'LC 37: Sudoku Solver without backtracking (Round 3)',s:'sudoku-solver',n:`"Without backtracking" means <b>constraint propagation</b>: keep a bitmask of used digits per row, column and box. Repeat two rules until nothing changes. <b>Naked single</b>: a cell has exactly one candidate. <b>Hidden single</b>: a digit fits in only one cell of a row, column or box. This solves every puzzle that can be solved by pure logic (most newspaper and LeetCode puzzles). Tell the interviewer honestly that the hardest puzzles need a guess at some point, and that adding a guess turns it back into backtracking. That trade-off is what a senior interviewer is checking you understand. Each pass is 81 cells × 9 digits, so it's effectively O(1) for a fixed 9 × 9 board.`,c:`class Sudoku {
+    vector<vector<char>>& b;
+    int row[9] = {}, col[9] = {}, box[9] = {};          // bit d set = digit d used
+    static int bx(int r, int c) { return (r / 3) * 3 + c / 3; }
+    int cand(int r, int c) { return ~(row[r] | col[c] | box[bx(r, c)]) & 0x3FE; } // bits 1..9
+    void place(int r, int c, int d) {
+        b[r][c] = '0' + d;
+        row[r] |= 1 << d; col[c] |= 1 << d; box[bx(r, c)] |= 1 << d;
+    }
+public:
+    Sudoku(vector<vector<char>>& board) : b(board) {
+        for (int r = 0; r < 9; r++)
+            for (int c = 0; c < 9; c++)
+                if (b[r][c] != '.') place(r, c, b[r][c] - '0');
+    }
+    bool solve() {
+        bool changed = true;
+        while (changed) {
+            changed = false;
+            // Rule 1: naked single
+            for (int r = 0; r < 9; r++)
+                for (int c = 0; c < 9; c++) {
+                    if (b[r][c] != '.') continue;
+                    int m = cand(r, c);
+                    if (m == 0) return false;                       // contradiction
+                    if (__builtin_popcount(m) == 1) { place(r, c, __builtin_ctz(m)); changed = true; }
+                }
+            // Rule 2: hidden single. t = 0 row, 1 column, 2 box
+            for (int t = 0; t < 3; t++)
+                for (int u = 0; u < 9; u++)
+                    for (int d = 1; d <= 9; d++) {
+                        int cnt = 0, lr = -1, lc = -1; bool present = false;
+                        for (int k = 0; k < 9; k++) {
+                            int r = t == 0 ? u : t == 1 ? k : (u / 3) * 3 + k / 3;
+                            int c = t == 0 ? k : t == 1 ? u : (u % 3) * 3 + k % 3;
+                            if (b[r][c] == '0' + d) { present = true; break; }
+                            if (b[r][c] == '.' && (cand(r, c) >> d & 1)) { cnt++; lr = r; lc = c; }
+                        }
+                        if (!present && cnt == 1) { place(lr, lc, d); changed = true; }
+                    }
+        }
+        for (auto& r : b) for (char ch : r) if (ch == '.') return false;  // needs a guess
+        return true;
+    }
+};
+// usage: Sudoku sv(board); sv.solve();`}
+];
+document.getElementById('seniorCards').innerHTML=SQ.map((q,i)=>`<article class="card"><h3><a href="${lc(q.s)}" target="_blank" rel="noopener">${esc(q.t)}</a></h3><p class="when">${q.n}</p>${codeBlock('sq'+i,q.c)}</article>`).join('');
+
+/* DSA list */
+const L=[
+ ['Strings','Zigzag Conversion','zigzag-conversion',1,'Guard numRows = 1'],
+ ['Strings','Longest Valid Parentheses','longest-valid-parentheses',1,'Stack, then O(1) two-pass'],
+ ['Strings','Longest Palindromic Substring','longest-palindromic-substring',1,'Expand around centre, O(n²) / O(1)'],
+ ['Strings','String to Integer (atoi)','string-to-integer-atoi',0,'Edge cases: sign, spaces, overflow'],
+ ['Strings','Group Anagrams','group-anagrams',0,'Sorted key or count key'],
+ ['Strings','Minimum Window Substring','minimum-window-substring',0,'Sliding window with a need-count'],
+ ['Stack','Valid Parentheses','valid-parentheses',0,'Warm-up; say the edge cases'],
+ ['Stack','Min Stack','min-stack',1,'O(1) getMin with a pair stack'],
+ ['Stack','Decode String','decode-string',0,'Two stacks: counts and strings'],
+ ['Stack','Basic Calculator II','basic-calculator-ii',0,'Operator precedence without eval'],
+ ['Stack','Largest Rectangle in Histogram','largest-rectangle-in-histogram',0,'Monotonic stack'],
+ ['Backtracking','Restore IP Addresses','restore-ip-addresses',1,'Pruning rules'],
+ ['Backtracking','Sudoku Solver','sudoku-solver',1,'Backtracking, then constraint propagation'],
+ ['Backtracking','Valid Sudoku','valid-sudoku',0,'Bitmasks per row, column and box'],
+ ['Backtracking','N-Queens','n-queens',0,'Columns and two diagonal sets'],
+ ['Backtracking','Generate Parentheses','generate-parentheses',0,'open < n, close < open'],
+ ['Backtracking','Word Search','word-search',0,'Mark visited in place, restore after'],
+ ['Arrays','Trapping Rain Water','trapping-rain-water',1,'Two pointers, O(1) space'],
+ ['Arrays','Product of Array Except Self','product-of-array-except-self',0,'Prefix and suffix, no division'],
+ ['Arrays','Next Permutation','next-permutation',1,'Find pivot, swap, reverse suffix'],
+ ['Arrays','Spiral Matrix','spiral-matrix',0,'Four boundaries; a dry run catches bugs'],
+ ['Arrays','Rotate Image','rotate-image',0,'Transpose, then reverse each row'],
+ ['Arrays','Maximum Subarray','maximum-subarray',0,'Kadane; all-negative input'],
+ ['Arrays','Find the Duplicate Number','find-the-duplicate-number',0,'Floyd cycle detection, O(1) space'],
+ ['Arrays','Merge Intervals','merge-intervals',1,'Sort by start'],
+ ['Arrays','Search in Rotated Sorted Array','search-in-rotated-sorted-array',0,'One half is always sorted'],
+ ['Linked list','Reverse Linked List','reverse-linked-list',0,'Iterative and recursive'],
+ ['Linked list','Reverse Nodes in k-Group','reverse-nodes-in-k-group',1,'Pointer bookkeeping; draw it'],
+ ['Linked list','LRU Cache','lru-cache',1,'Hash map + doubly linked list'],
+ ['Linked list','Linked List Cycle II','linked-list-cycle-ii',0,'Why does Floyd find the start?'],
+ ['Linked list','Copy List with Random Pointer','copy-list-with-random-pointer',0,'Interleave nodes for O(1) space'],
+ ['Trees','Lowest Common Ancestor of a Binary Tree','lowest-common-ancestor-of-a-binary-tree',1,'Return non-null from both sides'],
+ ['Trees','Binary Tree Zigzag Level Order Traversal','binary-tree-zigzag-level-order-traversal',0,'BFS with a direction flag'],
+ ['Trees','Serialize and Deserialize Binary Tree','serialize-and-deserialize-binary-tree',0,'Preorder with null markers'],
+ ['Trees','Construct Binary Tree from Preorder and Inorder Traversal','construct-binary-tree-from-preorder-and-inorder-traversal',0,'Hash map of inorder indices'],
+ ['Trees','Binary Tree Maximum Path Sum','binary-tree-maximum-path-sum',0,'Return one branch, update the global answer'],
+ ['Trees','Kth Smallest Element in a BST','kth-smallest-element-in-a-bst',0,'Inorder with a counter'],
+ ['Graphs','Number of Islands','number-of-islands',0,'DFS vs BFS trade-off'],
+ ['Graphs','Course Schedule II','course-schedule-ii',1,'Kahn; detect a cycle'],
+ ['Graphs','Clone Graph','clone-graph',0,'Hash map from old node to new'],
+ ['Graphs','Word Ladder','word-ladder',0,'BFS over word states'],
+ ['Graphs','Rotting Oranges','rotting-oranges',0,'Multi-source BFS'],
+ ['Graphs','Network Delay Time','network-delay-time',0,'Dijkstra'],
+ ['DP','Edit Distance','edit-distance',1,'3 choices; explain the table'],
+ ['DP','Coin Change','coin-change',0,'Unbounded; why greedy fails'],
+ ['DP','Word Break','word-break',1,'dp over prefixes'],
+ ['DP','Longest Increasing Subsequence','longest-increasing-subsequence',0,'O(n²), then O(n log n)'],
+ ['DP','Maximal Square','maximal-square',0,'min of 3 neighbours + 1'],
+ ['DP','Longest Palindromic Subsequence','longest-palindromic-subsequence',0,'Interval DP, or LCS with the reverse'],
+ ['DP','Unique Paths','unique-paths',0,'DP, then the combinatorics formula']
+];
+const solved=store.get('probs',[]);let cat=store.get('cat','All');
+const cats=['All',...new Set(L.map(x=>x[0]))];if(!cats.includes(cat))cat='All';
+function drawDsa(){
+  document.getElementById('dsaChips').innerHTML=cats.map(c=>`<button aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join('')+`<span class="note" style="align-self:center">${solved.length} of ${L.length} solved</span>`;
+  document.getElementById('dsaBody').innerHTML=L.filter(x=>cat==='All'||x[0]===cat).map(x=>`<tr><td><input type="checkbox" data-s="${x[2]}" ${solved.includes(x[2])?'checked':''} aria-label="Solved ${esc(x[1])}"></td><td><a href="${lc(x[2])}" target="_blank" rel="noopener">${esc(x[1])}</a>${x[3]?'<span class="badge s">★</span>':''}</td><td>${x[0]}</td><td>${esc(x[4])}</td></tr>`).join('');
+}
+document.getElementById('dsaChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;store.set('cat',cat);drawDsa()});
+document.getElementById('dsaBody').addEventListener('change',e=>{const s=e.target.dataset.s;if(!s)return;const k=solved.indexOf(s);if(e.target.checked&&k<0)solved.push(s);if(!e.target.checked&&k>=0)solved.splice(k,1);store.set('probs',solved);drawDsa()});
+drawDsa();
+
+/* puzzles */
+const P=[
+ ['1. 25 horses, 5 tracks, no stopwatch. Fewest races to find the top 3?','<b>7.</b> Run 5 heats (5 races). Race the 5 heat winners (race 6). The winner of race 6 is the fastest overall. For 2nd and 3rd, only 5 horses are still possible: 2nd and 3rd from the winner’s heat, 1st and 2nd from the heat of race 6’s runner-up, and the horse that came 3rd in race 6. Race them (race 7) and take the top 2.'],
+ ['2. 2 eggs, 100 floors. Minimum drops to find the critical floor in the worst case?','<b>14.</b> Drop the first egg from floors 14, 27, 39, 50… (gaps shrinking by 1), so the worst case is always 14. You need the smallest x with x(x+1)/2 ≥ 100, which is x = 14.'],
+ ['3. 8 identical-looking balls, one heavier. Minimum weighings on a balance?','<b>2.</b> Weigh 3 against 3. If they balance, weigh the remaining 2 against each other. If not, take the heavier group of 3 and weigh 1 against 1. (With 12 balls and an odd ball that could be heavier or lighter, you need 3 weighings.)'],
+ ['4. Two ropes, each burns for 60 min but unevenly. Measure 45 min?','Light rope A at <b>both ends</b> and rope B at <b>one end</b>. A burns out after 30 min. Then light B’s other end, and its remaining 30 minutes burn in 15. Total 45.'],
+ ['5. 3 switches outside a room, 1 bulb inside. You can enter once. Which switch controls it?','Turn switch 1 on for 10 minutes, then off. Turn switch 2 on and walk in. If the bulb is on, it’s switch 2. If it’s off but warm, switch 1. If it’s off and cold, switch 3.'],
+ ['6. A 3 L and a 5 L jug. Measure exactly 4 L?','Fill the 5 L and pour into the 3 L (2 L left). Empty the 3 L and pour the 2 L into it. Fill the 5 L again and top up the 3 L, which takes 1 L. <b>4 L</b> is left in the 5 L jug.'],
+ ['7. Bridge and torch: crossing times 1, 2, 5, 10 min, at most 2 cross at once, one torch. Fastest?','<b>17 min.</b> 1 and 2 cross (2). 1 returns (1). 5 and 10 cross (10). 2 returns (2). 1 and 2 cross (2). The trick is sending the two slowest across together.'],
+ ['8. 1000 bottles, 1 poisoned, the poison acts in 24 h, and you have one day. Minimum testers?','<b>10.</b> Number the bottles in binary. Tester k drinks from every bottle whose bit k is 1. The pattern of testers who react spells out the poisoned bottle’s number in binary (2¹⁰ = 1024 ≥ 1000).'],
+ ['9. The angle between the clock hands at 3:15?','The formula is |30H − 5.5M| = |90 − 82.5| = <b>7.5°</b>. The hour hand moves 0.5° per minute, which is the common mistake.'],
+ ['10. How many times do the hands overlap in 12 hours? In 24 hours?','<b>11</b> in 12 hours (every 12/11 h ≈ 65.45 min), so <b>22</b> in 24 hours.'],
+ ['11. 100 doors, all closed. Pass k toggles every k-th door, for k = 1 to 100. How many are open at the end?','<b>10.</b> A door is toggled once for each of its divisors. Only perfect squares have an odd number of divisors: 1, 4, 9, …, 100.'],
+ ['12. Monty Hall: you pick 1 of 3 doors, the host opens a goat door. Should you switch?','<b>Switch.</b> You win with probability 2/3. Your first pick is right only 1/3 of the time, and switching wins in every other case.'],
+ ['13. Pay a worker 1/7 of a gold bar each day for 7 days, using only 2 cuts?','Cut the bar into pieces of <b>1, 2 and 4</b>. Day 1: give 1. Day 2: give 2, take back 1. Day 3: give 1. Day 4: give 4, take back 1 and 2. And so on: it’s binary.'],
+ ['14. 100 coins on a table in the dark, 10 heads up. Split them into two piles with equal heads?','Take any <b>10</b> coins as pile A and <b>flip all of them</b>. If A had h heads, the other pile has 10 − h heads, and after flipping A also has 10 − h.'],
+ ['15. Cut a round cake into 8 equal pieces with 3 straight cuts?','Two perpendicular vertical cuts make 4 pieces. One horizontal cut through the middle of the height doubles that to <b>8</b>.'],
+ ['16. 3 ants at the corners of a triangle each pick a random edge to walk along. Probability none collide?','No collision only if all go clockwise or all go anticlockwise: 2 of 8 cases, so <b>1/4</b>. The probability of a collision is 3/4.'],
+ ['17. A snail climbs 3 m each day and slips 2 m each night, in a 10 m well. How many days?','<b>8.</b> After 7 days it’s at 7 m. On day 8 it climbs 3 m and gets out before slipping. The trap is answering 10.'],
+ ['18. How many squares are on a chessboard?','1² + 2² + … + 8² = <b>204</b>. Rectangles: C(9,2)² = 1296.'],
+ ['19. In a party of n people, everyone shakes hands once with everyone else. How many handshakes?','<b>n(n − 1)/2.</b> For 10 people that’s 45. Reverse questions are common: "66 handshakes, how many people?" Answer: 12.'],
+ ['20. You have two fair dice. Probability the sum is 7? At least one 6?','Sum of 7: 6/36 = <b>1/6</b>. At least one 6: 1 − (5/6)² = <b>11/36</b>.']
+];
+qa('pzList',P);
+
+/* output prediction */
+const O=[
+ ['C++',`class A { public: virtual void f() { cout << "A"; } };
+class B : public A { public: void f() override { cout << "B"; } };
+int main() {
+    A* p = new B(); p->f();
+    A a = B();      a.f();
+}`,'Output: <b>BA</b>. Calling through a pointer uses the vtable, so B::f runs. Assigning to a plain A object <b>slices</b> off the B part, so A::f runs.'],
+ ['C++',`class A { int x; };
+int main() { A a; cout << a.x; }`,'<b>Compile error.</b> x is private: class members are private by default. (With struct it would compile but print garbage, since x is uninitialised.)'],
+ ['C++',`class Base { public: Base(){cout<<"B ";} ~Base(){cout<<"~B ";} };
+class Der : public Base { public: Der(){cout<<"D ";} ~Der(){cout<<"~D ";} };
+int main() { Base* p = new Der(); delete p; }`,'Typically prints <b>B D ~B</b>. ~Der never runs because ~Base isn’t virtual, which is formally undefined behaviour. The fix is <code>virtual ~Base()</code>, which gives B D ~D ~B.'],
+ ['C++',`class Shape { public: virtual double area() = 0; };
+int main() { Shape s; }`,'<b>Compile error.</b> You can’t create an object of an abstract class. <code>Shape* s;</code> would be fine.'],
+ ['C++',`void f(int x)   { cout << "int"; }
+void f(float x) { cout << "float"; }
+int main() { f(5.0); }`,'<b>Compile error: ambiguous call.</b> 5.0 is a double, and converting it to int or to float ranks the same. <code>f(5.0f)</code> prints float.'],
+ ['C++',`int main() {
+    int arr[5] = {1, 2, 3};
+    cout << arr[3] << sizeof(arr) / sizeof(arr[0]);
+}`,'Output: <b>05</b>. Elements not listed in the initialiser are zeroed, and the array has 5 elements.'],
+ ['C++',`void f() { static int c = 0; c++; cout << c; }
+int main() { f(); f(); f(); }`,'Output: <b>123</b>. A static local is initialised once and keeps its value between calls.'],
+ ['C++',`int main() { vector<int> v; cout << v.size() - 1; }`,'Output: <b>18446744073709551615</b> on a 64-bit system. size() is unsigned, so 0 − 1 wraps around.'],
+ ['C++',`int main() { int* p = nullptr; cout << *p; }`,'<b>Runtime error</b> (segmentation fault). Dereferencing a null pointer is undefined behaviour.'],
+ ['C++',`int main() { float f = 5 / 2; cout << f << " " << 'a' + 1 << " " << char('a' + 1); }`,'Output: <b>2 98 b</b>. 5/2 is integer division before the result is converted to float, and a char plus an int is an int.'],
+ ['Java',`String a = "hi", b = "hi", c = new String("hi");
+System.out.println((a == b) + " " + (a == c) + " " + a.equals(c));`,'Output: <b>true false true</b>. Literals share one object in the string pool, while new String creates a new object.'],
+ ['Java',`int x = 10;
+System.out.println(x++ + ++x);`,'Output: <b>22</b>. Java evaluates left to right: 10 (then x becomes 11), then ++x gives 12, and 10 + 12 = 22. (In C++ the similar <code>i = i++ + ++i</code> is undefined behaviour.)'],
+ ['Java',`class A { static void f() { System.out.print("A"); } }
+class B extends A { static void f() { System.out.print("B"); } }
+// in main:
+A obj = new B(); obj.f();`,'Output: <b>A</b>. Static methods are <i>hidden</i>, not overridden, so the call is chosen by the reference type at compile time.'],
+ ['Java',`static int f(int x) { if (x > 0) return 1; }`,'<b>Compile error: missing return statement.</b> Not every path returns a value.'],
+ ['Java',`System.out.println(5.0 / 0);
+System.out.println(5 / 0);`,'The first line prints <b>Infinity</b> (floating point). The second throws <b>ArithmeticException: / by zero</b> at runtime.'],
+ ['Python',`def f(x, l=[]):
+    l.append(x)
+    return l
+print(f(1), f(2))`,'Output: <b>[1, 2] [1, 2]</b>. The default list is created once and shared between calls. Both calls return the same object, and print runs after both have finished.'],
+ ['Python',`a = [1, 2, 3]
+b = a
+b += [4]
+print(a, a is b)`,'Output: <b>[1, 2, 3, 4] True</b>. += on a list modifies it in place, and b is the same object as a.']
+];
+const oc=['All',...new Set(O.map(o=>o[0]))];let ocat='All';
+function drawOut(){
+ document.getElementById('outChips').innerHTML=oc.map(c=>`<button aria-pressed="${c===ocat}" data-c="${c}">${c}</button>`).join('');
+ document.getElementById('outList').innerHTML=O.map((o,i)=>[o,i]).filter(([o])=>ocat==='All'||o[0]===ocat).map(([o,i])=>`<details><summary><span class="tag">${o[0]}</span>Snippet ${i+1}: compile error, runtime error, or output?</summary>${codeBlock('o'+i,o[1])}<p class="ans">${o[2]}</p></details>`).join('');
+}
+document.getElementById('outChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ocat=b.dataset.c;drawOut()});
+drawOut();
+document.getElementById('outList').addEventListener('toggle',()=>{},true);
+
+/* OOP code */
+document.getElementById('oopCode').textContent=`// Abstraction + inheritance + runtime polymorphism + encapsulation
+class Employee {                       // abstract base
+protected:
+    string name;
+    double base;
+public:
+    Employee(string n, double b) : name(move(n)), base(b) {}
+    virtual double salary() const = 0; // pure virtual: abstraction
+    virtual ~Employee() = default;     // virtual destructor
+    string getName() const { return name; }   // encapsulation via getter
+};
+
+class FullTime : public Employee {
+    double bonus;
+public:
+    FullTime(string n, double b, double bo) : Employee(move(n), b), bonus(bo) {}
+    double salary() const override { return base + bonus; }
+};
+
+class Intern : public Employee {
+    int months;
+public:
+    Intern(string n, double stipend, int m) : Employee(move(n), stipend), months(m) {}
+    double salary() const override { return base * months; }
+};
+
+int main() {
+    vector<unique_ptr<Employee>> staff;
+    staff.push_back(make_unique<FullTime>("Asha", 90000, 10000));
+    staff.push_back(make_unique<Intern>("Ravi", 20000, 6));
+    for (auto& e : staff)                       // one call, two behaviours
+        cout << e->getName() << " " << e->salary() << "\\n";
+}
+// Asha 100000
+// Ravi 120000`;
+
+/* SQL pairs */
+const SQ2=[
+ ['Highest salary per department',`-- long: correlated subquery per row
+SELECT e.dept_id, e.salary FROM Employee e
+WHERE e.salary = (SELECT MAX(x.salary) FROM Employee x WHERE x.dept_id = e.dept_id);
+
+-- short: what the interviewer wants if names are not needed
+SELECT dept_id, MAX(salary) AS max_salary
+FROM Employee
+GROUP BY dept_id;`],
+ ['Second highest salary',`-- long: nested subqueries
+SELECT MAX(salary) FROM Employee
+WHERE salary < (SELECT MAX(salary) FROM Employee);
+
+-- short and generalises to Nth (Oracle 12c+ / MySQL)
+SELECT DISTINCT salary FROM Employee
+ORDER BY salary DESC
+OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY;      -- MySQL: LIMIT 1 OFFSET 1`],
+ ['Count employees per department, including empty departments',`SELECT d.name, COUNT(e.id) AS cnt     -- COUNT(e.id), not COUNT(*)
+FROM Department d
+LEFT JOIN Employee e ON e.dept_id = d.id
+GROUP BY d.name;
+-- COUNT(*) would give 1 for an empty department (the NULL row)`],
+ ['Employees with the same salary as someone else',`-- long: self join + DISTINCT
+SELECT DISTINCT a.name FROM Employee a JOIN Employee b
+  ON a.salary = b.salary AND a.id <> b.id;
+
+-- short
+SELECT name FROM Employee
+WHERE salary IN (SELECT salary FROM Employee GROUP BY salary HAVING COUNT(*) > 1);`],
+ ['Rank employees within department without a self join',`SELECT name, dept_id, salary,
+       DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+FROM Employee;`],
+ ['Percentage of total salary per department',`SELECT dept_id,
+       SUM(salary) AS dept_total,
+       ROUND(100 * SUM(salary) / SUM(SUM(salary)) OVER (), 2) AS pct
+FROM Employee
+GROUP BY dept_id;   -- window over an aggregate: no second query needed`],
+ ['Employee → manager → manager\'s manager (hierarchy)',`-- Oracle hierarchical query
+SELECT LEVEL, name, manager_id
+FROM Employee
+START WITH manager_id IS NULL
+CONNECT BY PRIOR id = manager_id;
+
+-- portable: recursive CTE
+WITH RECURSIVE chain AS (                        -- Oracle omits RECURSIVE
+  SELECT id, name, manager_id, 1 AS lvl FROM Employee WHERE manager_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, e.manager_id, c.lvl + 1
+  FROM Employee e JOIN chain c ON e.manager_id = c.id
+)
+SELECT * FROM chain;`]
+];
+document.getElementById('sqlList').innerHTML=SQ2.map((s,i)=>`<details><summary>${esc(s[0])}</summary><div class="ans">${codeBlock('q'+i,s[1])}</div></details>`).join('');
+
+qa('dbList',[
+ ['When will the database <i>not</i> use an index on a column?','When a function is applied to the column (<code>WHERE UPPER(name)=…</code>, unless there’s a function-based index), a leading wildcard (<code>LIKE \'%abc\'</code>), an implicit type conversion (comparing a number column with a string), low selectivity (the optimiser prefers a full scan), a composite index used without its <b>leftmost</b> column, or <code>OR</code> across different columns. Check with <code>EXPLAIN PLAN FOR …</code> in Oracle.'],
+ ['How does a B+ tree index find a row? Why not a hash index everywhere?','Walk root → internal nodes → leaf in about 3 or 4 disk reads, since the high fan-out keeps the tree short. The leaves are linked, so <code>BETWEEN</code>, <code>ORDER BY</code> and prefix <code>LIKE \'ab%\'</code> are cheap. A hash index only handles equality.'],
+ ['Composite index on (a, b): which queries use it?','<code>WHERE a=?</code>, <code>WHERE a=? AND b=?</code> and <code>WHERE a=? ORDER BY b</code> can use it. <code>WHERE b=?</code> alone can’t (leftmost-prefix rule), though Oracle sometimes uses a skip scan.'],
+ ['Isolation levels and Oracle’s default?','Read Uncommitted (dirty reads), Read Committed (non-repeatable reads), Repeatable Read (phantoms), Serializable (none of these). Oracle defaults to <b>Read Committed</b> and supports Serializable. Thanks to MVCC, readers never see dirty data.'],
+ ['What is MVCC and how does Oracle do it?','Each write creates a new version, and a query reads a snapshot as of its start time (its SCN). Oracle rebuilds the older version from <b>undo segments</b>, so readers don’t block writers and writers don’t block readers. If the undo is overwritten before a long query finishes, you get ORA-01555 "snapshot too old".'],
+ ['How do databases handle deadlocks?','They detect a cycle in the wait-for graph and roll back one transaction’s statement (Oracle raises ORA-00060). To prevent them in your own code, lock rows in a consistent order and keep transactions short.'],
+ ['Normalise this table: Order(order_id, cust_id, cust_name, item_id, item_name, qty).','The key is (order_id, item_id). cust_id and cust_name depend only on order_id, which is a partial dependency and breaks 2NF, so move them to Orders(order_id, cust_id) and Customer(cust_id, cust_name). item_name depends only on item_id, so it goes to Item(item_id, item_name). That leaves OrderItem(order_id, item_id, qty). Denormalise only when read speed matters more than write cost.'],
+ ['DELETE vs TRUNCATE vs DROP; what are WAL and redo logs for?','DELETE removes rows one by one (DML) and can be rolled back. TRUNCATE deallocates the data (DDL) and is fast; Oracle can’t roll it back. DROP removes the table. The redo log (write-ahead log) records changes before data files are written, which gives durability and crash recovery. Undo records the old values for rollback and MVCC.'],
+ ['SQL vs NoSQL: why did you use MongoDB and Qdrant in ScholarDive?','SQL gives a fixed schema, joins and ACID transactions. A document store like MongoDB gives a flexible schema and easy horizontal scaling, and fits nested data well. A vector database like Qdrant stores embeddings and does approximate nearest-neighbour search (HNSW). Be ready to say what you’d store in Oracle or PostgreSQL instead, and why.']
+]);
+
+/* Django */
+document.getElementById('drfCode').textContent=`# models.py
+class Author(models.Model):
+    name = models.CharField(max_length=100)
+
+class Book(models.Model):
+    title = models.CharField(max_length=200)
+    author = models.ForeignKey(Author, on_delete=models.CASCADE,
+                               related_name="books")
+    published = models.DateField()
+
+# serializers.py
+class BookSerializer(serializers.ModelSerializer):
+    author_name = serializers.CharField(source="author.name", read_only=True)
+
+    class Meta:
+        model = Book
+        fields = ["id", "title", "author", "author_name", "published"]
+
+    def validate_title(self, value):              # field-level validation
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError("Title too short")
+        return value
+
+# views.py
+class BookViewSet(viewsets.ModelViewSet):         # list/create/retrieve/update/destroy
+    queryset = Book.objects.select_related("author")   # avoids N+1
+    serializer_class = BookSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):                       # ?author=3 filter
+        qs = super().get_queryset()
+        author = self.request.query_params.get("author")
+        return qs.filter(author_id=author) if author else qs
+
+# urls.py
+router = DefaultRouter()
+router.register("books", BookViewSet)
+urlpatterns = [path("api/", include(router.urls))]
+# GET/POST /api/books/    GET/PUT/PATCH/DELETE /api/books/<id>/`;
+qa('djList',[
+ ['How does a request flow through Django?','WSGI/ASGI server → <b>middleware</b> (security, session, CSRF, auth) → URL resolver (<code>urls.py</code>) → view → ORM or business logic → template or serializer → response → back out through middleware in reverse order.'],
+ ['What is the N+1 query problem? select_related vs prefetch_related?','Looping over 100 books and reading <code>book.author.name</code> fires 1 + 100 queries. <code>select_related</code> uses a SQL JOIN, for ForeignKey and one-to-one fields. <code>prefetch_related</code> runs a second query and joins the results in Python, for many-to-many and reverse foreign keys.'],
+ ['QuerySets are lazy. What does that mean?','Building <code>Book.objects.filter(...)</code> doesn’t touch the database. The query runs when you iterate, slice with a step, call <code>len()</code> or <code>list()</code>, or evaluate it as a boolean. Results are then cached on that QuerySet.'],
+ ['Serializer vs ModelSerializer; where does validation go?','A ModelSerializer generates its fields and create/update from the model. Validation runs in order: field validators, then <code>validate_&lt;field&gt;</code>, then <code>validate(self, attrs)</code> for checks that span fields. Call <code>is_valid(raise_exception=True)</code> before <code>save()</code>.'],
+ ['APIView vs GenericAPIView vs ViewSet?','APIView: you write get and post yourself. GenericAPIView plus mixins: reusable list, create and so on, with queryset and serializer_class. ViewSet or ModelViewSet: actions instead of HTTP methods, with URLs generated by a router.'],
+ ['Session vs token vs JWT authentication?','Session: the server stores the session and sends a cookie, so CSRF protection is needed. Token: an opaque token stored in the database. JWT: a signed, self-contained token that’s stateless and fast to verify but hard to revoke, so pair a short access token with a refresh token.'],
+ ['PUT vs PATCH vs POST; which are idempotent?','PUT replaces the whole resource and is idempotent. PATCH updates part of it and isn’t guaranteed idempotent. POST creates and isn’t idempotent. Return 201 with the new resource from POST, and 204 from DELETE.'],
+ ['REST design principles?','Statelessness. Resources as plural nouns (<code>/books/42</code>). Verbs come from HTTP methods. Correct status codes. Pagination for lists, versioning (<code>/api/v1</code>), and filtering through query parameters.'],
+ ['makemigrations vs migrate?','makemigrations compares your models with existing migrations and writes a new migration file. migrate applies the pending migrations to the database and records them in <code>django_migrations</code>.'],
+ ['How would you speed up a slow list endpoint?','Measure first (Django Debug Toolbar or query logging). Fix N+1 with select_related or prefetch_related. Add database indexes on filtered columns. Paginate. Load only needed columns with <code>only()</code> or <code>values()</code>. Cache hot responses in Redis. Move heavy work to a background queue such as Celery.']
+]);
+
+/* projects */
+qa('projList',[
+ ['Walk me through ScholarDive’s architecture.','Draw it as client → API layer → services → MongoDB (documents and metadata) and Qdrant (embeddings) → model or LLM calls. Trace a single request with its latency at each hop. Practise until you can draw it in 2 minutes.'],
+ ['Why Qdrant? Why not Postgres with pgvector, FAISS, or Oracle’s vector search?','Talk about filtering on metadata payloads, the HNSW index, running it as a service vs a library, and the operational cost. Mentioning that Oracle Database 23ai has AI Vector Search shows you’ve looked at their product. Only say it if you’ve read about it.'],
+ ['How do you chunk and embed documents? What happens when the embedding model changes?','Chunk size and overlap, which model and dimension you use, batch embedding. If the model changes, you have to re-embed everything, so version your collections.'],
+ ['What breaks first at 100× the users?','Usually LLM or embedding latency and rate limits, then vector search memory. Answers: caching, async queues, horizontal replicas, request batching and timeouts.'],
+ ['How do you keep MongoDB and Qdrant consistent?','Write to the primary store first, then index asynchronously with retries and an idempotent upsert keyed by document id. Run a reconciliation job to catch anything missed.'],
+ ['What is MCP, and what does your Unreal MCP server expose?','The Model Context Protocol is an open standard for connecting AI clients to tools and data through a server (JSON-RPC, over stdio or HTTP transports). Explain which Unreal actions you exposed as tools, how you validate inputs, and how errors are reported back.'],
+ ['What was the hardest bug in each project, and what would you redo?','Prepare one concrete bug for each project: symptom, how you found it, the fix, and what you learned. Also prepare one honest design regret. Interviewers trust candidates who can name their own trade-offs.'],
+ ['How did you test it? How did you measure latency or quality?','Name the actual tools you used (pytest, Postman, load tests) and the actual numbers. If you didn’t test something, say how you would.']
+]);
+
+/* copy */
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-copy]');if(!b)return;const txt=document.getElementById(b.dataset.copy).textContent;try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(err){b.textContent='Select text to copy'}setTimeout(()=>b.textContent='Copy',1600)});
+}
+</script>
+</body>
+</html>
