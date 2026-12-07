@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Interview Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, focused; a self-contained workbook for the Oracle interviews
+   IDEA a candidate's workbook: timetable up front, then one tab per round, every answer worked in full
+   PICTURE the funnel 45 → 20 → 7 → 4 and the 7-day timetable with progress
+   COLOUR white / black, concrete #d8d8d4 planes, safety yellow only on progress and the funnel's last bar; night #1a1a19
+   TYPE Hanken Grotesk 500/700 + JetBrains Mono for code
+   LAYOUT laptop: funnel and plan side by side; phone: stacked; long sections fold into details */
+/*BASECSS*/
+.top2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+@media(max-width:900px){.top2{grid-template-columns:minmax(0,1fr)}}
+.fun{display:grid;gap:12px}
+.fun .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:start}
+.fun .lab{font-weight:700;line-height:1.2}
+.fun .lab small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.fun .fill{height:40px;background:var(--plane);border-radius:6px;display:flex;align-items:center;padding:0 12px;font-weight:700;white-space:nowrap}
+.fun .row:last-child .fill{background:var(--yel);color:#111}
+.fun .what{font-size:14.5px;color:var(--mute);margin-top:4px}
+.days{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.days>li{display:grid;grid-template-columns:5.6em 40px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.days .d{font-size:22px;font-weight:700;line-height:1;white-space:nowrap}
+.days .d small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px}
+.days h3{font-size:17px}
+.days ul{margin:4px 0 0;padding-left:1.1em;color:var(--mute);font-size:15px}
+.days li.done h3{text-decoration:line-through}
+.days li.today{background:linear-gradient(90deg,color-mix(in srgb,var(--yel) 30%,transparent),transparent 70%)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.tools .note{margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+details.prob{border:1px solid var(--line);border-radius:12px;padding:0;margin:10px 0;background:var(--bg)}
+details.prob>summary{padding:14px 16px;margin:0;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;cursor:pointer}
+details.prob>summary::-webkit-details-marker{display:none}
+details.prob>summary::before{content:"+";font-weight:700;width:1em;flex:none}
+details.prob[open]>summary::before{content:"−"}
+details.prob .pt{font-weight:700;font-size:17px}
+details.prob .meta{font-size:13px;color:var(--mute)}
+details.prob .ok{font-size:13px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:999px;padding:0 8px}
+.pbody{padding:0 16px 16px;border-top:1px solid var(--line)}
+.pbody h4{font-size:15px;margin:16px 0 6px}
+.pbody ol,.pbody ul{padding-left:1.3em;margin:4px 0}
+.pbody li{margin:5px 0}
+.pbody .solvedBtn{margin-top:14px}
+.badge{display:inline-block;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap}
+.badge.s{background:var(--yel);color:#111;border-color:#111}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;padding:8px 0 8px 2.4em;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
+.qa details{padding:12px 0}
+.qa details summary{font-weight:500}
+.qa .ans{margin-top:8px}
+.qa .ans p{margin:.3em 0 .6em}
+.qa .ans ul{margin:4px 0 8px;padding-left:1.2em}
+.empty{color:var(--mute);padding:14px 0}
+@media(max-width:600px){.fun .row{grid-template-columns:minmax(0,1fr)}.days>li{grid-template-columns:4.6em 34px minmax(0,1fr)}.days .d{font-size:19px}.pbody{padding:0 10px 12px}details.prob>summary{padding:12px 10px}}
+</style>
+</head>
+<body>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#plan">Plan</a>
+  <a href="#think">How to think</a>
+  <a href="#problems">Problem book</a>
+  <a href="#puzzles">Puzzles</a>
+  <a href="#output">Output prediction</a>
+  <a href="#oop">OOP &amp; C++</a>
+  <a href="#os">OS</a>
+  <a href="#dbms">DBMS</a>
+  <a href="#sql">SQL</a>
+  <a href="#cn">Networks</a>
+  <a href="#django">Django / Java</a>
+  <a href="#day">Interview day</a>
+</nav>
+
+<header class="band" id="plan">
+ <div class="wrap">
+  <h1>Oracle interviews: the complete workbook</h1>
+  <p class="lede">Everything you need is on this page: each problem's statement, how to think it through, a dry run, full commented C++ and the follow-up questions. There are also puzzles with step-by-step reasoning and the CS theory at the depth Oracle interviewers go to. You shouldn't need to open another site. Your plan runs from 8 to 14 Dec.</p>
+  <div class="top2">
+    <div>
+      <h3 style="margin-bottom:10px">What last year's rounds tested</h3>
+      <div class="fun" id="funnel"></div>
+      <p class="note">Student counts are from your senior's review of last year's drive. This year's OA also had a Django REST task.</p>
+    </div>
+    <div>
+      <div class="meter"><div class="bar" aria-hidden="true"><i id="pbar"></i></div><b id="ptext">0 of 7 days</b></div>
+      <ol class="days" id="days"></ol>
+    </div>
+  </div>
+ </div>
+</header>
+
+<section class="band alt" id="think">
+ <div class="wrap">
+  <h2>How to think when you see a new problem</h2>
+  <div class="cols">
+   <div>
+    <ol class="steps">
+      <li><b>Restate it and ask about the input</b>: its size, negatives, duplicates, empty input, whether it's sorted, what to return if nothing is found.</li>
+      <li><b>Solve one small example by hand.</b> Watch what you keep track of in your head. That's usually the state or data structure you need.</li>
+      <li><b>Say the brute force and its complexity</b>, for example "try all pairs, O(n²)". That proves you understand the problem.</li>
+      <li><b>Look at what the brute force repeats</b> and remove it (table on the right).</li>
+      <li><b>Agree the approach</b> with the interviewer before coding: "I'll use X because Y. Shall I code it?"</li>
+      <li><b>Code the guards first</b> (empty input, n = 1, the base case), then the main loop. Use clear variable names.</li>
+      <li><b>Dry-run your own code</b> on the example and one edge case. Track the variables in a small table on paper.</li>
+      <li><b>State the time and space complexity</b> and one improvement or trade-off.</li>
+    </ol>
+   </div>
+   <div class="card">
+    <h3>Repeated work → the tool that removes it</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>You notice…</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>Summing the same range again and again</td><td>Prefix sums</td></tr>
+        <tr><td>Rescanning a window that overlaps the last one</td><td>Sliding window</td></tr>
+        <tr><td>Asking "have I seen X before?" with a loop</td><td>Hash set or hash map</td></tr>
+        <tr><td>Sorted input, looking for pairs</td><td>Two pointers</td></tr>
+        <tr><td>Trying answers 1, 2, 3… where "works" flips once</td><td>Binary search on the answer</td></tr>
+        <tr><td>Repeatedly finding the min or max of a changing set</td><td>Heap</td></tr>
+        <tr><td>"Next greater" or "previous smaller" for each element</td><td>Monotonic stack</td></tr>
+        <tr><td>The same recursive call happening many times</td><td>DP (memoisation)</td></tr>
+        <tr><td>Minimum number of steps between states</td><td>BFS</td></tr>
+        <tr><td>Dependencies between tasks</td><td>Topological sort</td></tr>
+        <tr><td>Merging groups, "are A and B connected?"</td><td>Union-Find (DSU)</td></tr>
+        <tr><td>Generating every arrangement</td><td>Backtracking</td></tr>
+      </tbody>
+    </table></div>
+    <h3 style="margin-top:14px">Constraint → complexity you need</h3>
+    <p>n ≤ 10 → n!  ·  n ≤ 20 → 2ⁿ  ·  n ≤ 500 → n³  ·  n ≤ 5000 → n²  ·  n ≤ 10⁶ → n log n  ·  bigger → log n. A computer does roughly 10⁸ simple operations per second.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="problems">
+ <div class="wrap">
+  <h2>Problem book</h2>
+  <p>Each problem opens into: the statement → how to think → dry run → full C++ program (it compiles and runs the example in <code>main</code>) → complexity → edge cases → interviewer follow-ups. <b>Try for 20 minutes on paper before opening the solution.</b> ★ marks your senior's questions and the ones Oracle asks most.</p>
+  <div class="tools">
+    <input type="search" id="pq" placeholder="Search problems…" aria-label="Search problems">
+    <button id="starOnly" aria-pressed="false">★ only</button>
+    <span class="note" id="pcount"></span>
+  </div>
+  <div class="chips" id="pchips"></div>
+  <div id="plist"></div>
+ </div>
+</section>
+
+<section class="band alt" id="puzzles">
+ <div class="wrap">
+  <h2>Puzzles and aptitude, reasoning shown step by step</h2>
+  <p>In a puzzle round, interviewers watch how you reason more than whether you reach the number. Start with the smallest case, look for a pattern, test it, then generalise. Try each for 5 minutes before opening it.</p>
+  <div class="cols" id="aptCards"></div>
+  <div class="chips" id="zchips"></div>
+  <div class="qa" id="zlist"></div>
+ </div>
+</section>
+
+<section class="band" id="output">
+ <div class="wrap">
+  <h2>Output prediction: compile error, runtime error, or output?</h2>
+  <p>Decide which of the three it is <b>first</b>. Then trace it line by line. Each answer explains the rule behind it, so you can handle variations you haven't seen.</p>
+  <div class="chips" id="ochips"></div>
+  <div class="qa" id="olist"></div>
+ </div>
+</section>
+
+<section class="band alt" id="oop">
+ <div class="wrap">
+  <h2>OOP and C++ in depth</h2>
+  <div class="qa" id="t-oop"></div>
+ </div>
+</section>
+
+<section class="band" id="os">
+ <div class="wrap">
+  <h2>Operating systems in depth</h2>
+  <div class="qa" id="t-os"></div>
+ </div>
+</section>
+
+<section class="band alt" id="dbms">
+ <div class="wrap">
+  <h2>DBMS in depth (Oracle's home ground)</h2>
+  <div class="qa" id="t-dbms"></div>
+ </div>
+</section>
+
+<section class="band" id="sql">
+ <div class="wrap">
+  <h2>SQL: 26 queries, each with its reasoning</h2>
+  <p>Tables used throughout: <code>Employee(id, name, salary, dept_id, manager_id, hire_date)</code>, <code>Department(id, name)</code>, <code>Orders(id, cust_id, amount, order_date)</code>, <code>Customer(id, name, city)</code>, <code>Logs(id, num)</code>. Write each query on paper before opening it.</p>
+  <div class="qa" id="sqlList"></div>
+ </div>
+</section>
+
+<section class="band alt" id="cn">
+ <div class="wrap">
+  <h2>Computer networks in depth</h2>
+  <div class="qa" id="t-cn"></div>
+ </div>
+</section>
+
+<section class="band" id="django">
+ <div class="wrap">
+  <h2>Django, REST and Java basics</h2>
+  <div class="cols">
+    <div><div class="codebox"><button data-copy="drfCode">Copy</button><pre><code id="drfCode"></code></pre></div></div>
+    <div class="qa" id="t-dj"></div>
+  </div>
+  <h3 style="margin-top:24px">Java (Oracle owns it, so expect a couple of questions)</h3>
+  <div class="qa" id="t-java"></div>
+ </div>
+</section>
+
+<section class="band alt" id="day">
+ <div class="wrap">
+  <h2>Interview day</h2>
+  <div class="cols">
+    <div>
+      <h3>In the room</h3>
+      <ul>
+        <li>Carry 2 printed copies of your resume, a pen and paper. Offline interviewers often ask you to write code on paper.</li>
+        <li>Think out loud the whole time. If you're silent for more than 30 seconds, they can't give you credit for your thinking.</li>
+        <li>When you're given a test case, they suspect a bug. Trace it slowly; don't defend the code.</li>
+        <li>After every solution, say the time and space complexity without being asked.</li>
+        <li>If asked to rate your interview, be honest and specific: "about 7 out of 10. I missed the base case at first, and I've learned to write guards first."</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Questions to ask them</h3>
+      <ul>
+        <li>"What does a new graduate's first project look like on your team?"</li>
+        <li>"Which parts of the stack would I work on first: database internals, cloud services or applications?"</li>
+        <li>"What separates people who do well in their first year here?"</li>
+      </ul>
+      <h3>HR round</h3>
+      <ul>
+        <li>Know the offer breakdown (base, bonus, RSU vesting) and how relocation works.</li>
+        <li>Keep "Why Oracle?" to 30 seconds: databases and cloud at scale match what you've built (MongoDB and Qdrant in ScholarDive, backend APIs).</li>
+      </ul>
+    </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap note">Every C++ program here was compiled with g++ (C++17) and its example output checked. Progress is saved only in this browser.</div></footer>
+
+<script src="data/problems1.js"></script>
+<script src="data/problems2.js"></script>
+<script src="data/problems3.js"></script>
+<script src="data/problems4.js"></script>
+<script src="data/problems5.js"></script>
+<script src="data/puzzles.js"></script>
+<script src="data/output.js"></script>
+<script src="data/theory1.js"></script>
+<script src="data/theory2.js"></script>
+<script src="data/sql.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('iv2:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('iv2:'+k,JSON.stringify(v))}catch(e){}}};
+const codeBlock=(id,code)=>`<div class="codebox"><button data-copy="${id}">Copy</button><pre><code id="${id}">${esc(code)}</code></pre></div>`;
+const PROBS=window.PROBS||[],PZ=window.PZ||[],OUT=window.OUT||[],TH=window.TH||{},SQL=window.SQLQ||[];
+
+/* funnel */
+const F=[['Round 1',45,'Resume + DSA','Intro, CV, soft-skill story, Zigzag + Longest Valid Parentheses, 1 SQL query'],
+ ['Round 2',20,'About 80 min','Restore IP Addresses, 2 puzzles (one on time, speed and distance), output prediction, OOP'],
+ ['Round 3',7,'Senior engineer','Sudoku solver without backtracking, 2 easy puzzles'],
+ ['HR',4,'Formalities','Joining process and package breakdown']];
+document.getElementById('funnel').innerHTML=F.map(f=>`<div class="row"><div class="lab">${f[0]}<small>${f[2]}</small></div><div><div class="fill" style="width:${Math.max(f[1]/45*100,30)}%">${f[1]} students</div><div class="what">${f[3]}</div></div></div>`).join('');
+
+/* plan */
+const D=[
+ ['Strings, stacks + OS','All "Strings & stack" problems (★ first: Zigzag, Longest Valid Parentheses)','OS section: first half','Puzzles 1–10'],
+ ['Arrays, hashing, binary search + OS','All "Arrays", "Hashing & window" and "Binary search" problems','OS section: second half','Puzzles 11–20 and the TSD and time-and-work formulas'],
+ ['Linked lists, trees + OOP','All "Linked list" and "Trees" problems (LRU and LCA are ★)','OOP and C++ section in full','Output prediction: all C++ snippets'],
+ ['Graphs, heaps + DBMS','All "Graphs" and "Heap" problems','DBMS section in full','SQL queries 1–13 on paper'],
+ ['Backtracking, DP + SQL','All "Backtracking" and "DP" problems (Restore IP and Sudoku are ★)','SQL queries 14–26','Puzzles 21–35'],
+ ['Networks, Django, Java + mock 1','Networks section, Django/REST, Java','Output prediction: Java and Python','Puzzles 36 to the end. Evening: say "mock round 1" to me in chat'],
+ ['Revise + mock 2','Re-solve every ★ problem on paper without looking','Re-read the answers you got wrong','Mock round 2 with me, then sleep early']
+];
+const done=store.get('days',[]);
+const start=new Date(2026,11,8);
+const today=new Date();today.setHours(0,0,0,0);
+function drawDays(){
+  document.getElementById('days').innerHTML=D.map((d,i)=>{const dt=new Date(start);dt.setDate(start.getDate()+i);
+   const isT=dt.getTime()===today.getTime();const lbl=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+   return `<li class="${done.includes(i)?'done':''}${isT?' today':''}"><span class="d">Day ${i+1}<small>${lbl}${isT?' (today)':''}</small></span><input type="checkbox" class="ck" data-i="${i}" ${done.includes(i)?'checked':''} aria-label="Mark day ${i+1} done"><div><h3>${esc(d[0])}</h3><ul>${d.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></li>`}).join('');
+  document.getElementById('pbar').style.width=(done.length/D.length*100)+'%';
+  document.getElementById('ptext').textContent=done.length+' of '+D.length+' days';
+}
+document.getElementById('days').addEventListener('change',e=>{const i=+e.target.dataset.i;if(Number.isNaN(i))return;const k=done.indexOf(i);if(e.target.checked&&k<0)done.push(i);if(!e.target.checked&&k>=0)done.splice(k,1);store.set('days',done);drawDays()});
+drawDays();
+
+/* problem book */
+const solved=store.get('solved',[]);
+const pats=['All',...new Set(PROBS.map(p=>p.pat))];
+let pat=store.get('pat','All');if(!pats.includes(pat))pat='All';let starOnly=false;let q='';
+const li=a=>(a||[]).map(x=>`<li>${x}</li>`).join('');
+function probHTML(p){
+  return `<details class="prob" id="p-${p.id}" data-id="${p.id}"><summary><span class="pt">${esc(p.title)}</span>${p.star?'<span class="badge s">★</span>':''}<span class="meta">${esc(p.pat)} · ${esc(p.lvl)}${p.lc?' · LeetCode '+p.lc:''}</span>${solved.includes(p.id)?'<span class="ok">solved</span>':''}</summary><div class="pbody">
+  <h4>Problem</h4>${p.statement}${p.ex?`<pre>${esc(p.ex)}</pre>`:''}
+  <h4>How to think</h4><ol>${li(p.think)}</ol>
+  ${p.dry?`<h4>Dry run</h4><pre>${esc(p.dry)}</pre>`:''}
+  <h4>Full C++ solution</h4>${codeBlock('code-'+p.id,p.code)}
+  <p><b>Complexity:</b> ${p.cx}</p>
+  ${p.edge?`<h4>Edge cases to say out loud</h4><ul>${li(p.edge)}</ul>`:''}
+  ${p.follow?`<h4>Interviewer follow-ups</h4><ul>${li(p.follow)}</ul>`:''}
+  <button class="solvedBtn" data-solve="${p.id}">${solved.includes(p.id)?'Mark as not solved':'Mark as solved'}</button></div></details>`;
+}
+function drawProbs(){
+  document.getElementById('pchips').innerHTML=pats.map(c=>`<button aria-pressed="${c===pat}" data-c="${esc(c)}">${esc(c)}${c==='All'?'':' ('+PROBS.filter(p=>p.pat===c).length+')'}</button>`).join('');
+  const ql=q.toLowerCase();
+  const list=PROBS.filter(p=>(pat==='All'||p.pat===pat)&&(!starOnly||p.star)&&(!ql||(p.title+' '+p.pat+' '+p.lc).toLowerCase().includes(ql)));
+  document.getElementById('plist').innerHTML=list.map(probHTML).join('')||'<p class="empty">No problem matches. Clear the search or pick "All".</p>';
+  document.getElementById('pcount').textContent=solved.length+' of '+PROBS.length+' solved';
+}
+document.getElementById('pchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pat=b.dataset.c;store.set('pat',pat);drawProbs()});
+document.getElementById('pq').addEventListener('input',e=>{q=e.target.value;drawProbs()});
+document.getElementById('starOnly').addEventListener('click',e=>{starOnly=!starOnly;e.target.setAttribute('aria-pressed',starOnly);drawProbs()});
+document.getElementById('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-solve]');if(!b)return;const id=b.dataset.solve;const k=solved.indexOf(id);if(k<0)solved.push(id);else solved.splice(k,1);store.set('solved',solved);
+  const det=document.getElementById('p-'+id);const was=det.open;const p=PROBS.find(x=>x.id===id);const tmp=document.createElement('div');tmp.innerHTML=probHTML(p);const nd=tmp.firstElementChild;nd.open=was;det.replaceWith(nd);document.getElementById('pcount').textContent=solved.length+' of '+PROBS.length+' solved'});
+drawProbs();
+
+/* generic Q&A renderer with category chips */
+function qaList(listId,chipsId,items,codeKey){
+  const cats=['All',...new Set(items.map(x=>x.c))];let cur='All';
+  function draw(){
+    if(chipsId)document.getElementById(chipsId).innerHTML=cats.map(c=>`<button aria-pressed="${c===cur}" data-c="${esc(c)}">${esc(c)}${c==='All'?' ('+items.length+')':''}</button>`).join('');
+    document.getElementById(listId).innerHTML=items.map((x,i)=>[x,i]).filter(([x])=>cur==='All'||x.c===cur).map(([x,i])=>`<details><summary>${chipsId?'<span class="tag">'+esc(x.c)+'</span>':''}${x.q}</summary>${x.code?codeBlock(codeKey+i,x.code):''}<div class="ans">${x.a}</div>${x.post?codeBlock(codeKey+'p'+i,x.post):''}</details>`).join('');
+  }
+  if(chipsId)document.getElementById(chipsId).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;draw()});
+  draw();
+}
+qaList('zlist','zchips',PZ,'pz');
+qaList('olist','ochips',OUT,'out');
+qaList('sqlList',null,SQL,'sq');
+for(const k of ['oop','os','dbms','cn','dj','java'])if(TH[k])qaList('t-'+k,null,TH[k],'th'+k);
+document.getElementById('aptCards').innerHTML=(window.APT||[]).map(a=>`<div class="card"><h3>${a.t}</h3>${a.h}</div>`).join('');
+if(window.DRF)document.getElementById('drfCode').textContent=window.DRF;
+
+/* deep link: #p-id opens the problem */
+function openHash(){const h=location.hash.slice(1);if(h.startsWith('p-')){const d=document.getElementById(h);if(d){d.open=true;d.scrollIntoView()}}}
+window.addEventListener('hashchange',openHash);openHash();
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-copy]');if(!b)return;const el=document.getElementById(b.dataset.copy);if(!el)return;try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied'}catch(err){b.textContent='Select text to copy'}setTimeout(()=>b.textContent='Copy',1600)});
+}
+</script>
+</body>
+</html>
