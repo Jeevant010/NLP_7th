@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle OA Sprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, focused and calm, one day to the OA
+   IDEA an engineer's field card: a timetable, a decoder chart and a template binder
+   PICTURE the 10-hour timetable with hanging clock times and a live progress bar
+   COLOUR white / black, concrete #d8d8d4 planes, safety yellow only on progress; night #1a1a19
+   TYPE Hanken Grotesk 500/700 + JetBrains Mono for code
+   LAYOUT laptop: timetable left, stuck-protocol panel right; phone: title, timetable, panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ecebe7);--mute:light-dark(#5a5955,#a9a8a2);--plane:light-dark(#d8d8d4,#2a2a28);--soft:light-dark(#f1f1ee,#222220);--line:light-dark(#c9c9c4,#3a3a37);--yel:#ffe600;--code:light-dark(#f4f4f1,#121211)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700;margin-bottom:8px}
+h3{font-size:20px;font-weight:700}
+p{margin:.4em 0 .8em;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--soft)}
+.lede{color:var(--mute);font-size:17px;max-width:62ch}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+nav.scroll a{flex:none;text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px}
+nav.scroll a:hover{background:var(--plane)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.meter{display:flex;align-items:center;gap:14px;margin:14px 0 4px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:14px;background:var(--plane);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--yel);border-right:2px solid #111;transition:width .4s}
+.meter b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.start{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+input,button{font:inherit;font-size:16px}
+input[type=time],input[type=search]{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=search]{width:min(100%,420px)}
+button{min-height:40px;padding:6px 14px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--plane)}
+:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+.plan{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.plan li{display:grid;grid-template-columns:5.4em 44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.plan .t{font-size:26px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan .t small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px}
+.plan h3{font-size:18px}
+.plan p{margin:.2em 0 0;color:var(--mute);font-size:15.5px}
+.plan li.done h3{text-decoration:line-through;text-decoration-thickness:2px}
+.plan li.done .t{color:var(--mute)}
+.plan li.now{background:linear-gradient(90deg,color-mix(in srgb,var(--yel) 30%,transparent),transparent 70%)}
+.ck{width:26px;height:26px;margin:2px 0 0;accent-color:#111;cursor:pointer}
+.panel{background:var(--plane);border-radius:12px;padding:20px 20px 12px}
+.panel ol{margin:8px 0 12px;padding-left:1.2em}
+.panel li{margin:6px 0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.panel table td,.panel table th{border-color:color-mix(in srgb,var(--ink) 18%,transparent)}
+.scroll{overflow-x:auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.9em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.5;overflow-x:auto;margin:0}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.codebox{position:relative;margin:10px 0}
+.codebox button{position:absolute;top:8px;right:8px;min-height:32px;padding:2px 10px;font-size:13px}
+.dec td:first-child{width:46%}
+.dec a{font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.card .cx{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.card .when{font-size:15.5px;margin:4px 0}
+.probs{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.probs li{display:flex;align-items:center;gap:10px;font-size:15.5px}
+.probs input{width:20px;height:20px;accent-color:#111;flex:none}
+.star{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font-weight:500;list-style-position:outside;margin-left:1.1em}
+details .ans{margin:8px 0 2px 1.1em;color:var(--ink);max-width:80ch}
+details .tag{display:inline-block;font-size:13px;color:var(--mute);margin-right:8px;min-width:3.4em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;margin-top:14px}
+.cols ul{padding-left:1.2em;margin:6px 0}
+.cols li{margin:5px 0}
+.note{font-size:14px;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.plan li{grid-template-columns:4.4em 36px minmax(0,1fr)}.plan .t{font-size:21px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.dec td:first-child{width:auto}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#plan">Today's plan</a>
+  <a href="#decoder">Pattern decoder</a>
+  <a href="#templates">C++ templates</a>
+  <a href="#sql">SQL</a>
+  <a href="#theory">Theory rapid-fire</a>
+  <a href="#oaday">OA-day checklist</a>
+</nav>
+
+<header class="band" id="plan">
+ <div class="wrap">
+  <h1>Oracle OA sprint: ten hours, one pass</h1>
+  <p class="lede">Your weak spot is getting from "I understand the problem" to the algorithm. So this page trains <b>recognition</b>: read the signal, pick the pattern, write it from a template. Tick blocks as you go; ticks are saved in this browser.</p>
+  <div class="meter">
+    <div class="bar" aria-hidden="true"><i id="pbar"></i></div>
+    <b id="ptext">0 of 8 blocks</b>
+    <label class="start" for="startAt">Start at <input type="time" id="startAt" value="09:00"></label>
+  </div>
+  <div class="top">
+    <ol class="plan" id="planList"></ol>
+    <aside class="panel">
+      <h3>When you're stuck (do this in order)</h3>
+      <ol>
+        <li><b>Read the constraints.</b> The largest n tells you the complexity you need (table below).</li>
+        <li><b>Say the brute force out loud</b>: "try every …". If nothing better comes in 10 minutes, <b>code it</b>. HackerRank scores each test case separately, so brute force still earns marks.</li>
+        <li><b>Find the repeated work</b> in the brute force:
+          re-adding the same sums → <i>prefix sums</i>; re-scanning overlapping windows → <i>sliding window</i>; solving the same subproblem again → <i>DP / memo</i>; checking answers 1, 2, 3 … where "works" flips once → <i>binary search on the answer</i>; repeatedly finding the min or max → <i>heap</i>.</li>
+        <li><b>Does order matter?</b> If not, sort first. Sorting unlocks two pointers, greedy and binary search.</li>
+        <li><b>Is it secretly a graph?</b> States plus moves between them, and "minimum steps", means BFS.</li>
+        <li>Work through 3 to 5 elements by hand and watch what you keep track of. That's your state.</li>
+      </ol>
+      <h3>Constraint → target complexity</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Max n</th><th>Need</th><th>Typical tool</th></tr></thead>
+        <tbody>
+          <tr><td class="n">≤ 10</td><td class="n">n!</td><td>permutations, backtracking</td></tr>
+          <tr><td class="n">≤ 20</td><td class="n">2ⁿ · n</td><td>subsets, bitmask</td></tr>
+          <tr><td class="n">≤ 500</td><td class="n">n³</td><td>interval DP, Floyd–Warshall</td></tr>
+          <tr><td class="n">≤ 5,000</td><td class="n">n²</td><td>2D DP, pair loops</td></tr>
+          <tr><td class="n">≤ 10⁶</td><td class="n">n log n</td><td>sort, heap, binary search, two pointers</td></tr>
+          <tr><td class="n">≥ 10⁹</td><td class="n">log n</td><td>binary search, math</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Budget: about 10⁸ simple operations per second.</p>
+    </aside>
+  </div>
+ </div>
+</header>
+
+<section class="band alt" id="decoder">
+ <div class="wrap">
+  <h2>Pattern decoder: what the wording is telling you</h2>
+  <p>Read the problem, find the phrase that matches, then jump to the template. Search by a word from the problem, such as "subarray", "minimum", "grid" or "prerequisite".</p>
+  <input type="search" id="decQ" placeholder="Filter signals…" aria-label="Filter decoder">
+  <div class="scroll" style="margin-top:12px"><table class="dec stack">
+    <thead><tr><th>If the problem says…</th><th>Think</th><th>Why</th></tr></thead>
+    <tbody id="decBody"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band" id="templates">
+ <div class="wrap">
+  <h2>C++ templates, each with problems to drill</h2>
+  <p>For each card: read the template once, close it, and solve the <span class="star">★</span> problem from scratch. Spend at most 20 minutes before reading the solution, then code it again from memory. Write the complexity as a comment above every solution.</p>
+  <div class="codebox"><button data-copy="io">Copy</button><pre><code id="io"></code></pre></div>
+  <div class="grid2" id="cards"></div>
+ </div>
+</section>
+
+<section class="band alt" id="sql">
+ <div class="wrap">
+  <h2>SQL: get back to writing queries without an engine</h2>
+  <p>Schema used below: <code>Employee(id, name, salary, dept_id, manager_id)</code>, <code>Department(id, name)</code>, <code>Orders(id, cust_id, amount, order_date)</code>, <code>Customer(id, name)</code>. Write each query on paper <b>before</b> opening it.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>Execution order (why aliases break)</h3>
+      <p><b>FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT/FETCH</b></p>
+      <ul>
+        <li>A SELECT alias can't be used in WHERE, because WHERE runs first. You can use it in ORDER BY.</li>
+        <li>A window function can't go in WHERE. Wrap it in a subquery or CTE, then filter.</li>
+        <li>WHERE filters rows before grouping. HAVING filters groups after.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Ranking functions on salaries 100, 100, 90</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Function</th><th>Output</th><th>Use for</th></tr></thead>
+        <tbody>
+          <tr><td><code>ROW_NUMBER()</code></td><td class="n">1, 2, 3</td><td>dedupe, pick exactly one</td></tr>
+          <tr><td><code>RANK()</code></td><td class="n">1, 1, 3</td><td>leaves gaps after ties</td></tr>
+          <tr><td><code>DENSE_RANK()</code></td><td class="n">1, 1, 2</td><td>"Nth highest", top N per group</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Also: <code>LAG(col,1)</code> / <code>LEAD(col,1)</code> for the previous or next row, and <code>SUM(x) OVER (PARTITION BY … ORDER BY …)</code> for running totals.</p>
+    </div>
+    <div class="card">
+      <h3>NULL traps (common MCQs)</h3>
+      <ul>
+        <li><code>NULL = NULL</code> is <i>unknown</i>, not true. Use <code>IS NULL</code>.</li>
+        <li><code>COUNT(*)</code> counts all rows. <code>COUNT(col)</code> skips NULLs. <code>AVG</code> and <code>SUM</code> ignore NULLs.</li>
+        <li><code>NOT IN (subquery)</code> returns <b>no rows</b> if the subquery contains a NULL. Use <code>NOT EXISTS</code>.</li>
+        <li>In Oracle the empty string <code>''</code> is treated as NULL.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Oracle-specific syntax</h3>
+      <ul>
+        <li><code>SELECT SYSDATE FROM DUAL;</code>: DUAL is a dummy one-row table.</li>
+        <li><code>NVL(x, 0)</code>, <code>NVL2(x, a, b)</code>, <code>COALESCE</code>, <code>DECODE(col, v1, r1, default)</code></li>
+        <li>Top N: <code>FETCH FIRST 5 ROWS ONLY</code> or <code>OFFSET 2 ROWS FETCH NEXT 1 ROWS ONLY</code> (12c+). The older way is <code>ROWNUM</code>, which is assigned <i>before</i> ORDER BY, so sort in a subquery first.</li>
+        <li><code>MINUS</code> instead of EXCEPT. <code>||</code> concatenates. Strings are <code>VARCHAR2</code>. Sequences use <code>seq.NEXTVAL</code>.</li>
+        <li>DDL (CREATE, ALTER, DROP, TRUNCATE) auto-commits in Oracle. DML (INSERT, UPDATE, DELETE, MERGE) needs COMMIT. DCL is GRANT and REVOKE. TCL is COMMIT, ROLLBACK and SAVEPOINT.</li>
+        <li><b>DELETE</b>: row by row, can filter with WHERE, can be rolled back. <b>TRUNCATE</b>: removes all rows, DDL, fast. <b>DROP</b>: removes the table itself.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:28px">The classic 15: write, then reveal</h3>
+  <div id="sqlList"></div>
+ </div>
+</section>
+
+<section class="band" id="theory">
+ <div class="wrap">
+  <h2>Theory rapid-fire for the MCQ section</h2>
+  <p>Say the answer before you open it. Anything you miss goes on a sticky note to re-read just before the OA.</p>
+  <div class="chips" id="chips"></div>
+  <div id="qList"></div>
+ </div>
+</section>
+
+<section class="band alt" id="oaday">
+ <div class="wrap">
+  <h2>OA-day checklist</h2>
+  <div class="cols">
+    <div>
+      <h3>First 5 minutes</h3>
+      <ul>
+        <li>Read the instructions: can you go back to earlier MCQ sections? Is there negative marking? Is each section timed separately?</li>
+        <li>Skim every coding problem and start with the one you can solve fastest.</li>
+        <li>Check whether HackerRank gives you a function stub or raw stdin. If it's raw stdin, paste the I/O template.</li>
+      </ul>
+      <h3>While coding</h3>
+      <ul>
+        <li>Check the constraints for overflow. Use <code>long long</code> whenever values times n can pass about 2·10⁹. Write <code>1LL * a * b</code>.</li>
+        <li>Never print debug output. Extra spaces or text fail hidden tests.</li>
+        <li>Run the sample, then your own edge case, before you submit.</li>
+        <li>If you've made no progress in 25 minutes, submit the brute force for partial marks and move on.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Edge cases to try every time</h3>
+      <ul>
+        <li>Empty input, or n = 1</li>
+        <li>All elements equal; already sorted; sorted in reverse</li>
+        <li>Negative numbers and zero (these break sliding window and "max = 0" initialisation)</li>
+        <li>Duplicates (in two pointers and backtracking)</li>
+        <li>Maximum n (TLE) and maximum values (overflow)</li>
+        <li>Disconnected graph; a graph with a cycle; a grid with a single cell</li>
+      </ul>
+      <h3>C++ gotchas</h3>
+      <ul>
+        <li><code>v.size() - 1</code> on an empty vector wraps to a huge number. Cast with <code>(int)v.size()</code>.</li>
+        <li>After <code>cin &gt;&gt; n</code>, call <code>cin.ignore()</code> before <code>getline</code>.</li>
+        <li><code>accumulate(v.begin(), v.end(), 0LL)</code>: the <code>0LL</code> matters.</li>
+        <li><code>unordered_map</code> <code>m[k]</code> inserts the key. Use <code>count</code> or <code>find</code> to check whether it exists.</li>
+        <li>Deep recursion on n ≈ 10⁵ can overflow the stack. Prefer BFS or an iterative version.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">The interview is next week. Project defense, system design and the DBMS deep dive (B+ trees, MVCC) come after the OA.</p>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Problem links go to LeetCode. Ticks and your start time are saved only in this browser.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('oa:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('oa:'+k,JSON.stringify(v))}catch(e){}}};
+const lc=s=>'https://leetcode.com/problems/'+s+'/';
+
+/* ---------- plan ---------- */
+const plan=[
+ [0,20,'Learn the signals, not solutions','Read the stuck protocol, the constraint table and the whole pattern decoder. Say each signal and its pattern out loud once.'],
+ [20,110,'Arrays block: 7 patterns','Hashing and prefix sums, sliding window, two pointers, binary search on the answer, monotonic stack, heap, intervals. Do one ★ problem per card, about 15 minutes each.'],
+ [130,120,'Graphs and trees','Grid DFS/BFS, multi-source BFS, topological sort, Dijkstra, DSU, tree recursion (LCA, BST check, level order, diameter). Do the ★ problems.'],
+ [250,30,'Break','Eat and walk. No screens. Your brain consolidates patterns here.'],
+ [280,120,'DP, backtracking, LRU','1D DP, 0/1 knapsack, coin change, LIS, LCS/edit distance, word break, subsets/permutations, LRU cache. Write state → transition → base case first.'],
+ [400,90,'SQL refresh','Execution order, joins, NULL traps, window functions, then the classic 15 on paper. Revise the Oracle-specific syntax.'],
+ [490,70,'Theory rapid-fire','OS, DBMS, CN, OOP/C++/Java. Self-test and note what you miss. If your OA invite lists aptitude, spend 20 minutes of this block on it.'],
+ [560,40,'Mock and wind down','One unseen medium problem on HackerRank in 25 minutes, using the stdin template. Read the OA-day checklist, then sleep.']
+];
+const done=store.get('plan',[]);
+const planList=document.getElementById('planList');
+const startAt=document.getElementById('startAt');
+startAt.value=store.get('start','09:00');
+const fmt=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function drawPlan(){
+  const [h,mi]=(startAt.value||'09:00').split(':').map(Number);const base=h*60+mi;
+  const now=new Date();const nowM=now.getHours()*60+now.getMinutes();
+  planList.innerHTML=plan.map((p,i)=>{
+    const a=base+p[0],b=a+p[1];const on=nowM>=a%1440&&nowM<b%1440&&!done.includes(i);
+    return `<li class="${done.includes(i)?'done':''}${on?' now':''}"><span class="t">${fmt(a)}<small>${p[1]} min</small></span><input type="checkbox" class="ck" id="plan-${i}" data-i="${i}" ${done.includes(i)?'checked':''} aria-label="Mark ${esc(p[2])} done"><div><h3>${esc(p[2])}</h3><p>${esc(p[3])}</p></div></li>`}).join('');
+  const n=done.length;document.getElementById('pbar').style.width=(n/plan.length*100)+'%';
+  document.getElementById('ptext').textContent=n+' of '+plan.length+' blocks';
+}
+planList.addEventListener('change',e=>{const i=+e.target.dataset.i;const k=done.indexOf(i);if(e.target.checked&&k<0)done.push(i);if(!e.target.checked&&k>=0)done.splice(k,1);store.set('plan',done);drawPlan()});
+startAt.addEventListener('change',()=>{store.set('start',startAt.value);drawPlan()});
+drawPlan();
+const planTimer=setInterval(drawPlan,60000);
+
+/* ---------- decoder ---------- */
+const dec=[
+ ['Longest / shortest subarray or substring with a condition ("at most K", "no repeats")','Sliding window','win','Window only grows or shrinks; each index enters and leaves once: O(n)'],
+ ['Count subarrays with sum = K, or sum divisible by K (negatives allowed)','Prefix sum + hash map','pre','sum(l..r) = P[r] − P[l−1]; look up how many earlier prefixes equal P − K'],
+ ['Sorted array; find a pair or triplet hitting a target; "in place"','Two pointers','two','Sorted order tells you which pointer to move'],
+ ['"Minimise the maximum", "maximise the minimum", "smallest speed / capacity / days such that…"','Binary search on the answer','bsa','If X works, every bigger X works too: a monotonic yes/no'],
+ ['Next greater / smaller element, stock span, histogram, "remove K digits"','Monotonic stack','mono','Each element is pushed and popped once: O(n)'],
+ ['Kth largest, top K frequent, K closest, merge K sorted lists, running median','Heap (priority_queue)','heap','Keep only K items: O(n log K)'],
+ ['Intervals, meetings, overlapping ranges, minimum arrows or rooms','Sort + sweep / greedy','intv','After sorting, only neighbours can overlap'],
+ ['Grid of 0/1 or chars; islands, regions, flood fill','DFS / BFS on the grid','grid','Each cell is a node with 4 neighbours'],
+ ['Minimum steps or moves, unweighted shortest path, word ladder','BFS','grid','BFS reaches nodes in order of distance'],
+ ['Many sources spreading at once: rotting oranges, nearest 0, fire','Multi-source BFS','grid','Push every source at distance 0'],
+ ['Weighted edges, minimum cost / time / effort, weights ≥ 0','Dijkstra','dij','Greedy with a min-heap on distance'],
+ ['Prerequisites, build order, "can all courses be finished", directed cycle','Topological sort (Kahn)','topo','Process nodes with in-degree 0; leftovers mean a cycle'],
+ ['Groups, friend circles, "are A and B connected", redundant edge','Union-Find (DSU)','dsu','Near-O(1) merge and find'],
+ ['Tree: depth, diameter, path sum, LCA, balanced?','DFS that returns a value upward','tree','Combine left and right answers at each node'],
+ ['Tree: level by level, right side view, zigzag','BFS with a queue-size loop','tree','The queue holds exactly one level at a time'],
+ ['Count ways, min/max cost, "is it possible", choices at each step','Dynamic programming','dp1','Brute-force recursion with repeated subproblems, so memoise'],
+ ['Pick items each at most once to reach a sum or capacity; equal partition','0/1 knapsack','knap','dp[s] over sums; loop s downward'],
+ ['Unlimited use of items: coins, ribbon cuts','Unbounded knapsack','coin','dp[s] over sums; loop s upward'],
+ ['Two strings: common subsequence, edit distance, matching','2D DP on (i, j)','lcs','Compare the last characters, shrink one or both strings'],
+ ['Longest increasing subsequence, envelopes, stacking','LIS (n log n)','lis','tails[] plus lower_bound'],
+ ['Split a string into dictionary words','Word break DP','wb','dp[i] = prefix of length i can be split'],
+ ['Generate all subsets, permutations, combinations; n ≤ 20','Backtracking','bt','Choose → recurse → un-choose'],
+ ['get / put in O(1) with eviction of the oldest','LRU: hash map + doubly linked list','lru','The list keeps order, the map finds nodes'],
+ ['Prefix search, autocomplete, many words','Trie','trie','Shared prefixes stored once'],
+ ['Frequencies, anagrams, duplicates, "seen before?"','Hash map / set','pre','O(1) average lookup'],
+ ['Search in a sorted or rotated array; first / last position','Classic binary search','bsa','One half is always sorted']
+];
+const decBody=document.getElementById('decBody');
+function drawDec(q){q=(q||'').toLowerCase();
+  decBody.innerHTML=dec.filter(r=>!q||r.join(' ').toLowerCase().includes(q)).map(r=>`<tr><td>${esc(r[0])}</td><td><a href="#t-${r[2]}">${esc(r[1])}</a></td><td>${esc(r[3])}</td></tr>`).join('')||'<tr><td colspan="3">No signal matches. Try "sum", "tree" or "minimum".</td></tr>';}
+document.getElementById('decQ').addEventListener('input',e=>drawDec(e.target.value));
+drawDec('');
+
+/* ---------- templates ---------- */
+document.getElementById('io').textContent=`// HackerRank raw-stdin starter
+#include <bits/stdc++.h>
+using namespace std;
+using ll = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n; cin >> n;
+    vector<ll> a(n);
+    for (auto &x : a) cin >> x;
+    // whole line with spaces after a cin: cin.ignore(); getline(cin, line);
+    // read until EOF: while (cin >> x) { ... }
+    // matrix: vector<vector<int>> g(r, vector<int>(c));
+    cout << /* answer */ 0 << "\\n";
+}`;
+const T=[
+ {id:'pre',name:'Hashing + prefix sums',cx:'O(n) time, O(n) space',when:'Count subarrays with sum K (works with negatives), range sums, frequency questions.',code:`int subarraySum(vector<int>& a, int k) {
+    unordered_map<long long, int> cnt;
+    cnt[0] = 1;                       // empty prefix
+    long long sum = 0; int ans = 0;
+    for (int x : a) {
+        sum += x;
+        auto it = cnt.find(sum - k);  // earlier prefix P with sum - P = k
+        if (it != cnt.end()) ans += it->second;
+        cnt[sum]++;
+    }
+    return ans;
+}`,p:[['Subarray Sum Equals K','subarray-sum-equals-k',1],['Longest Consecutive Sequence','longest-consecutive-sequence',0],['Group Anagrams','group-anagrams',0]]},
+ {id:'win',name:'Sliding window',cx:'O(n) time',when:'Longest or shortest contiguous block satisfying a condition. It needs the condition to stay broken as the window grows, which usually means non-negative values.',code:`// longest subarray with at most k zeros (Max Consecutive Ones III)
+int longest(vector<int>& a, int k) {
+    int l = 0, zeros = 0, best = 0;
+    for (int r = 0; r < (int)a.size(); r++) {
+        if (a[r] == 0) zeros++;              // 1. take a[r]
+        while (zeros > k) {                  // 2. shrink until valid
+            if (a[l] == 0) zeros--;
+            l++;
+        }
+        best = max(best, r - l + 1);         // 3. record
+    }
+    return best;
+}`,p:[['Longest Substring Without Repeating Characters','longest-substring-without-repeating-characters',1],['Max Consecutive Ones III','max-consecutive-ones-iii',0],['Minimum Window Substring','minimum-window-substring',0]]},
+ {id:'two',name:'Two pointers',cx:'O(n) after an O(n log n) sort',when:'Sorted input, pairs or triplets, opposite ends, trapping water.',code:`// 3Sum: fix i, two-pointer the rest
+vector<vector<int>> threeSum(vector<int>& a) {
+    sort(a.begin(), a.end());
+    vector<vector<int>> res; int n = a.size();
+    for (int i = 0; i < n; i++) {
+        if (i > 0 && a[i] == a[i-1]) continue;      // skip duplicate i
+        int l = i + 1, r = n - 1;
+        while (l < r) {
+            int s = a[i] + a[l] + a[r];
+            if (s < 0) l++;
+            else if (s > 0) r--;
+            else {
+                res.push_back({a[i], a[l], a[r]});
+                l++; r--;
+                while (l < r && a[l] == a[l-1]) l++;  // skip duplicate l
+            }
+        }
+    }
+    return res;
+}`,p:[['3Sum','3sum',1],['Container With Most Water','container-with-most-water',0],['Trapping Rain Water','trapping-rain-water',1]]},
+ {id:'bsa',name:'Binary search (and on the answer)',cx:'O(n log range)',when:'"Smallest X such that it works". The check(X) is false…false,true…true.',code:`// smallest x in [lo, hi] where ok(x) is true
+// Koko: ok(k) = total hours sum(ceil(p / k)) <= h
+bool ok(vector<int>& piles, int h, long long k) {
+    long long hours = 0;
+    for (int p : piles) hours += (p + k - 1) / k;   // ceil without floats
+    return hours <= h;
+}
+int minEatingSpeed(vector<int>& piles, int h) {
+    long long lo = 1, hi = *max_element(piles.begin(), piles.end());
+    while (lo < hi) {
+        long long mid = lo + (hi - lo) / 2;
+        if (ok(piles, h, mid)) hi = mid;   // works: try smaller
+        else lo = mid + 1;                 // fails: must go bigger
+    }
+    return lo;
+}`,p:[['Koko Eating Bananas','koko-eating-bananas',1],['Capacity To Ship Packages Within D Days','capacity-to-ship-packages-within-d-days',0],['Search in Rotated Sorted Array','search-in-rotated-sorted-array',1]]},
+ {id:'mono',name:'Monotonic stack',cx:'O(n): each index pushed and popped once',when:'Next or previous greater or smaller, spans, histogram areas.',code:`// next greater element to the right (-1 if none)
+vector<int> nextGreater(vector<int>& a) {
+    int n = a.size();
+    vector<int> res(n, -1);
+    stack<int> st;                        // indices; values decreasing
+    for (int i = 0; i < n; i++) {
+        while (!st.empty() && a[st.top()] < a[i]) {
+            res[st.top()] = a[i];         // a[i] is the answer for top
+            st.pop();
+        }
+        st.push(i);
+    }
+    return res;
+}
+// Daily Temperatures: store i - st.top() instead of a[i]`,p:[['Daily Temperatures','daily-temperatures',1],['Next Greater Element II','next-greater-element-ii',0],['Largest Rectangle in Histogram','largest-rectangle-in-histogram',0]]},
+ {id:'heap',name:'Heap / priority_queue',cx:'O(n log k)',when:'Top K, Kth, merge K sorted, scheduling by earliest or cheapest.',code:`// priority_queue<int> is a MAX-heap by default
+int findKthLargest(vector<int>& a, int k) {
+    priority_queue<int, vector<int>, greater<int>> pq;  // min-heap
+    for (int x : a) {
+        pq.push(x);
+        if ((int)pq.size() > k) pq.pop();   // drop the smallest
+    }
+    return pq.top();                          // kth largest
+}
+// pairs: priority_queue<pair<int,int>> sorts by .first, then .second`,p:[['Kth Largest Element in an Array','kth-largest-element-in-an-array',1],['Top K Frequent Elements','top-k-frequent-elements',0],['Merge k Sorted Lists','merge-k-sorted-lists',0]]},
+ {id:'intv',name:'Intervals',cx:'O(n log n)',when:'Merging, inserting, counting overlaps, minimum removals.',code:`vector<vector<int>> merge(vector<vector<int>>& v) {
+    sort(v.begin(), v.end());                 // by start
+    vector<vector<int>> res;
+    for (auto& in : v) {
+        if (res.empty() || res.back()[1] < in[0])
+            res.push_back(in);                // no overlap
+        else
+            res.back()[1] = max(res.back()[1], in[1]);
+    }
+    return res;
+}
+// "max non-overlapping" / "min removals": sort by END, greedily keep`,p:[['Merge Intervals','merge-intervals',1],['Non-overlapping Intervals','non-overlapping-intervals',0],['Minimum Number of Arrows to Burst Balloons','minimum-number-of-arrows-to-burst-balloons',0]]},
+ {id:'grid',name:'Grid DFS / BFS (single and multi-source)',cx:'O(R·C)',when:'Islands, regions, minimum steps in a maze, spreading processes.',code:`int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
+
+// Number of Islands: flood fill each new '1'
+void dfs(vector<vector<char>>& g, int r, int c) {
+    if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size()
+        || g[r][c] != '1') return;
+    g[r][c] = '0';                         // mark visited
+    for (int d = 0; d < 4; d++) dfs(g, r + dr[d], c + dc[d]);
+}
+
+// BFS distances from ALL sources at once (rotting oranges, nearest 0)
+vector<vector<int>> bfs(vector<vector<int>>& g) {  // 2 = source, 0 = blocked
+    int R = g.size(), C = g[0].size();
+    vector<vector<int>> dist(R, vector<int>(C, -1));
+    queue<pair<int,int>> q;
+    for (int r = 0; r < R; r++) for (int c = 0; c < C; c++)
+        if (g[r][c] == 2) { dist[r][c] = 0; q.push({r, c}); }
+    while (!q.empty()) {
+        auto [r, c] = q.front(); q.pop();
+        for (int d = 0; d < 4; d++) {
+            int nr = r + dr[d], nc = c + dc[d];
+            if (nr < 0 || nc < 0 || nr >= R || nc >= C) continue;
+            if (g[nr][nc] == 0 || dist[nr][nc] != -1) continue;
+            dist[nr][nc] = dist[r][c] + 1;
+            q.push({nr, nc});
+        }
+    }
+    return dist;
+}`,p:[['Number of Islands','number-of-islands',1],['Rotting Oranges','rotting-oranges',1],['Shortest Path in Binary Matrix','shortest-path-in-binary-matrix',0]]},
+ {id:'topo',name:'Topological sort (Kahn)',cx:'O(V + E)',when:'Dependencies, ordering, cycle detection in a directed graph.',code:`// edge {u, v} means u must come before v
+vector<int> topo(int n, vector<vector<int>>& edges) {
+    vector<vector<int>> adj(n);
+    vector<int> indeg(n, 0);
+    for (auto& e : edges) { adj[e[0]].push_back(e[1]); indeg[e[1]]++; }
+    queue<int> q;
+    for (int i = 0; i < n; i++) if (indeg[i] == 0) q.push(i);
+    vector<int> order;
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        order.push_back(u);
+        for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);
+    }
+    return order;   // order.size() < n  =>  cycle exists
+}
+// Course Schedule gives [a, b] = "b before a": add edge b -> a`,p:[['Course Schedule','course-schedule',1],['Course Schedule II','course-schedule-ii',0]]},
+ {id:'dij',name:'Dijkstra',cx:'O((V + E) log V)',when:'Shortest path with non-negative weights. Negative weights need Bellman-Ford.',code:`// adj[u] = {(v, w), ...}
+vector<long long> dijkstra(int n, vector<vector<pair<int,int>>>& adj, int src) {
+    vector<long long> dist(n, LLONG_MAX);
+    priority_queue<pair<long long,int>, vector<pair<long long,int>>, greater<>> pq;
+    dist[src] = 0; pq.push({0, src});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;            // stale entry, skip
+        for (auto [v, w] : adj[u]) {
+            if (d + w < dist[v]) {
+                dist[v] = d + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+    return dist;
+}`,p:[['Network Delay Time','network-delay-time',1],['Path With Minimum Effort','path-with-minimum-effort',0],['Cheapest Flights Within K Stops','cheapest-flights-within-k-stops',0]]},
+ {id:'dsu',name:'Union-Find (DSU)',cx:'≈ O(1) per operation',when:'Connected components, merging groups, finding the edge that creates a cycle (undirected).',code:`struct DSU {
+    vector<int> p, sz;
+    DSU(int n) : p(n), sz(n, 1) { iota(p.begin(), p.end(), 0); }
+    int find(int x) { return p[x] == x ? x : p[x] = find(p[x]); }  // path compression
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;            // already together: cycle edge
+        if (sz[a] < sz[b]) swap(a, b);       // union by size
+        p[b] = a; sz[a] += sz[b];
+        return true;
+    }
+};
+// components = n - (number of successful unite calls)`,p:[['Number of Provinces','number-of-provinces',1],['Redundant Connection','redundant-connection',0],['Accounts Merge','accounts-merge',0]]},
+ {id:'tree',name:'Trees: LCA, BST check, level order, diameter',cx:'O(n) time, O(h) stack',when:'Recurse, get answers from the left and right children, then combine. Level questions use BFS.',code:`// LCA of a binary tree
+TreeNode* lca(TreeNode* root, TreeNode* p, TreeNode* q) {
+    if (!root || root == p || root == q) return root;
+    TreeNode* L = lca(root->left, p, q);
+    TreeNode* R = lca(root->right, p, q);
+    if (L && R) return root;          // p and q are on different sides
+    return L ? L : R;
+}
+
+// Validate BST: pass the allowed range down
+bool valid(TreeNode* n, long long lo, long long hi) {
+    if (!n) return true;
+    if (n->val <= lo || n->val >= hi) return false;
+    return valid(n->left, lo, n->val) && valid(n->right, n->val, hi);
+}   // call valid(root, LLONG_MIN, LLONG_MAX)
+
+// Level order
+vector<vector<int>> levelOrder(TreeNode* root) {
+    vector<vector<int>> res;
+    if (!root) return res;
+    queue<TreeNode*> q; q.push(root);
+    while (!q.empty()) {
+        int k = q.size(); res.push_back({});
+        while (k--) {
+            TreeNode* n = q.front(); q.pop();
+            res.back().push_back(n->val);
+            if (n->left) q.push(n->left);
+            if (n->right) q.push(n->right);
+        }
+    }
+    return res;
+}
+
+// Diameter: return height up, update a global answer
+int best = 0;
+int height(TreeNode* n) {
+    if (!n) return 0;
+    int l = height(n->left), r = height(n->right);
+    best = max(best, l + r);          // longest path through n (edges)
+    return 1 + max(l, r);
+}`,p:[['Lowest Common Ancestor of a Binary Tree','lowest-common-ancestor-of-a-binary-tree',1],['Validate Binary Search Tree','validate-binary-search-tree',1],['Binary Tree Level Order Traversal','binary-tree-level-order-traversal',0],['Diameter of Binary Tree','diameter-of-binary-tree',0]]},
+ {id:'dp1',name:'DP recipe + 1D DP',cx:'O(n) usually',when:'Write these 4 lines before any code: state, transition, base case, answer. Recursion with memo first, then a table if needed.',code:`// House Robber
+// state:      dp[i] = best loot using houses 0..i
+// transition: dp[i] = max(dp[i-1], dp[i-2] + a[i])   (skip i, or rob i)
+// base:       dp[0] = a[0], dp[1] = max(a[0], a[1])
+int rob(vector<int>& a) {
+    int prev2 = 0, prev1 = 0;            // dp[i-2], dp[i-1]
+    for (int x : a) {
+        int cur = max(prev1, prev2 + x);
+        prev2 = prev1; prev1 = cur;
+    }
+    return prev1;
+}
+
+// Top-down memo version, same recurrence (good when stuck)
+// vector<int> memo(n, -1);
+// function<int(int)> f = [&](int i) -> int {
+//     if (i >= n) return 0;
+//     if (memo[i] != -1) return memo[i];
+//     return memo[i] = max(f(i + 1), a[i] + f(i + 2));
+// };`,p:[['House Robber','house-robber',1],['Decode Ways','decode-ways',0],['Minimum Path Sum','minimum-path-sum',0]]},
+ {id:'knap',name:'0/1 knapsack / subset sum',cx:'O(n · target)',when:'Each item is used at most once and you are hitting a sum or capacity. Loop the sum downward.',code:`// Partition Equal Subset Sum
+bool canPartition(vector<int>& a) {
+    int total = accumulate(a.begin(), a.end(), 0);
+    if (total % 2) return false;
+    int target = total / 2;
+    vector<bool> dp(target + 1, false);
+    dp[0] = true;                                  // empty set makes 0
+    for (int x : a)
+        for (int s = target; s >= x; s--)          // DOWNWARD: each item once
+            dp[s] = dp[s] || dp[s - x];
+    return dp[target];
+}
+// classic value knapsack: dp[w] = max(dp[w], dp[w - wt] + val), w downward`,p:[['Partition Equal Subset Sum','partition-equal-subset-sum',1],['Target Sum','target-sum',0]]},
+ {id:'coin',name:'Unbounded knapsack (coins)',cx:'O(amount · coins)',when:'Items can be reused. Loop the sum upward.',code:`// fewest coins
+int coinChange(vector<int>& coins, int amount) {
+    vector<int> dp(amount + 1, INT_MAX);
+    dp[0] = 0;
+    for (int s = 1; s <= amount; s++)
+        for (int c : coins)
+            if (c <= s && dp[s - c] != INT_MAX)
+                dp[s] = min(dp[s], dp[s - c] + 1);
+    return dp[amount] == INT_MAX ? -1 : dp[amount];
+}
+// number of combinations: coins OUTER loop, sum inner, upward
+// vector<long long> w(amount + 1, 0); w[0] = 1;
+// for (int c : coins) for (int s = c; s <= amount; s++) w[s] += w[s - c];`,p:[['Coin Change','coin-change',1],['Coin Change II','coin-change-ii',0]]},
+ {id:'lis',name:'Longest increasing subsequence',cx:'O(n log n)',when:'Increasing subsequence length, and variants like Russian dolls or box stacking.',code:`int lengthOfLIS(vector<int>& a) {
+    vector<int> tails;              // tails[k] = smallest tail of an LIS of length k+1
+    for (int x : a) {
+        auto it = lower_bound(tails.begin(), tails.end(), x);  // strictly increasing
+        if (it == tails.end()) tails.push_back(x);
+        else *it = x;
+    }
+    return tails.size();
+}
+// O(n^2) version: dp[i] = 1 + max(dp[j]) for j < i with a[j] < a[i]`,p:[['Longest Increasing Subsequence','longest-increasing-subsequence',1]]},
+ {id:'lcs',name:'Two-string DP (LCS, edit distance)',cx:'O(n · m)',when:'dp[i][j] = the answer for the first i characters of s and the first j of t.',code:`int lcs(string s, string t) {
+    int n = s.size(), m = t.size();
+    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++)
+            dp[i][j] = (s[i-1] == t[j-1]) ? dp[i-1][j-1] + 1
+                                          : max(dp[i-1][j], dp[i][j-1]);
+    return dp[n][m];
+}
+// Edit distance: dp[i][0] = i, dp[0][j] = j
+// same char:  dp[i][j] = dp[i-1][j-1]
+// else:       dp[i][j] = 1 + min({dp[i-1][j],      // delete
+//                                 dp[i][j-1],      // insert
+//                                 dp[i-1][j-1]})   // replace`,p:[['Longest Common Subsequence','longest-common-subsequence',1],['Edit Distance','edit-distance',0]]},
+ {id:'wb',name:'Word Break',cx:'O(n² · L) with a hash set',when:'Can a string be split into pieces from a set? dp over prefix lengths.',code:`bool wordBreak(string s, vector<string>& words) {
+    unordered_set<string> dict(words.begin(), words.end());
+    int n = s.size();
+    vector<bool> dp(n + 1, false);
+    dp[0] = true;                                  // empty prefix
+    for (int i = 1; i <= n; i++)
+        for (int j = 0; j < i; j++)
+            if (dp[j] && dict.count(s.substr(j, i - j))) { dp[i] = true; break; }
+    return dp[n];
+}`,p:[['Word Break','word-break',1]]},
+ {id:'bt',name:'Backtracking',cx:'O(2ⁿ · n) subsets, O(n! · n) permutations',when:'"All", "every", "generate", "list", with a small n. Choose, recurse, un-choose.',code:`vector<vector<int>> res;
+vector<int> cur;
+// sort a first if it has duplicates
+void subsets(vector<int>& a, int start) {
+    res.push_back(cur);                              // every node is an answer
+    for (int i = start; i < (int)a.size(); i++) {
+        if (i > start && a[i] == a[i-1]) continue;   // skip duplicates
+        cur.push_back(a[i]);                         // choose
+        subsets(a, i + 1);                           // use i (not i+1) to allow reuse
+        cur.pop_back();                              // un-choose
+    }
+}
+// permutations: loop over all i, skip if used[i]; record when cur.size() == n`,p:[['Subsets','subsets',1],['Permutations','permutations',0],['Combination Sum','combination-sum',0],['Word Search','word-search',0]]},
+ {id:'lru',name:'LRU Cache (Oracle favourite)',cx:'O(1) get and put',when:'The list keeps recency order (front is newest). The map gives O(1) access to a list node.',code:`class LRUCache {
+    int cap;
+    list<pair<int,int>> dq;                                  // {key, value}
+    unordered_map<int, list<pair<int,int>>::iterator> pos;
+public:
+    LRUCache(int capacity) : cap(capacity) {}
+    int get(int key) {
+        auto it = pos.find(key);
+        if (it == pos.end()) return -1;
+        dq.splice(dq.begin(), dq, it->second);   // move node to front, O(1)
+        return it->second->second;
+    }
+    void put(int key, int value) {
+        auto it = pos.find(key);
+        if (it != pos.end()) {
+            it->second->second = value;
+            dq.splice(dq.begin(), dq, it->second);
+            return;
+        }
+        if ((int)dq.size() == cap) {             // evict least recent
+            pos.erase(dq.back().first);
+            dq.pop_back();
+        }
+        dq.push_front({key, value});
+        pos[key] = dq.begin();
+    }
+};`,p:[['LRU Cache','lru-cache',1]]},
+ {id:'trie',name:'Trie',cx:'O(L) per word',when:'Prefix lookups, autocomplete, word search over many words.',code:`struct Trie {
+    struct Node { Node* ch[26] = {}; bool end = false; };
+    Node* root = new Node();
+    void insert(const string& w) {
+        Node* n = root;
+        for (char c : w) {
+            if (!n->ch[c - 'a']) n->ch[c - 'a'] = new Node();
+            n = n->ch[c - 'a'];
+        }
+        n->end = true;
+    }
+    bool find(const string& w, bool prefixOnly = false) {
+        Node* n = root;
+        for (char c : w) {
+            if (!n->ch[c - 'a']) return false;
+            n = n->ch[c - 'a'];
+        }
+        return prefixOnly || n->end;
+    }
+};`,p:[['Implement Trie (Prefix Tree)','implement-trie-prefix-tree',1]]}
+];
+const solved=store.get('probs',[]);
+document.getElementById('cards').innerHTML=T.map(t=>`<article class="card" id="t-${t.id}"><h3>${esc(t.name)}</h3><div class="cx">${esc(t.cx)}</div><p class="when">${esc(t.when)}</p><div class="codebox"><button data-copy="c-${t.id}">Copy</button><pre><code id="c-${t.id}">${esc(t.code)}</code></pre></div><ul class="probs">${t.p.map(p=>`<li><input type="checkbox" id="p-${p[1]}" data-s="${p[1]}" ${solved.includes(p[1])?'checked':''} aria-label="Solved ${esc(p[0])}"><a href="${lc(p[1])}" target="_blank" rel="noopener" class="${p[2]?'star':''}">${p[2]?'★ ':''}${esc(p[0])}</a></li>`).join('')}</ul></article>`).join('');
+document.getElementById('cards').addEventListener('change',e=>{const s=e.target.dataset.s;if(!s)return;const k=solved.indexOf(s);if(e.target.checked&&k<0)solved.push(s);if(!e.target.checked&&k>=0)solved.splice(k,1);store.set('probs',solved)});
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-copy]');if(!b)return;const txt=document.getElementById(b.dataset.copy).textContent;try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(err){b.textContent='Select text to copy'}setTimeout(()=>b.textContent='Copy',1600)});
+
+/* ---------- SQL ---------- */
+const S=[
+ ['Second highest salary (subquery method)',`SELECT MAX(salary) AS second_highest
+FROM Employee
+WHERE salary < (SELECT MAX(salary) FROM Employee);`],
+ ['Nth highest salary (N = 3) with DENSE_RANK',`SELECT DISTINCT salary
+FROM (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+  FROM Employee
+) t
+WHERE rnk = 3;
+-- Oracle 12c+: SELECT DISTINCT salary FROM Employee ORDER BY salary DESC
+--              OFFSET 2 ROWS FETCH NEXT 1 ROWS ONLY;
+-- MySQL:       ... ORDER BY salary DESC LIMIT 1 OFFSET 2;`],
+ ['Top 3 earners in each department',`SELECT d.name AS dept, r.name, r.salary
+FROM (
+  SELECT e.*,
+         DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+  FROM Employee e
+) r
+JOIN Department d ON d.id = r.dept_id
+WHERE r.rnk <= 3;`],
+ ['Highest-paid employee(s) per department, ties included',`SELECT e.dept_id, e.name, e.salary
+FROM Employee e
+WHERE (e.dept_id, e.salary) IN (
+  SELECT dept_id, MAX(salary) FROM Employee GROUP BY dept_id
+);`],
+ ['Employees who earn more than their manager (self join)',`SELECT e.name
+FROM Employee e
+JOIN Employee m ON e.manager_id = m.id
+WHERE e.salary > m.salary;`],
+ ['Employees earning above their department average (correlated subquery)',`SELECT e.name, e.salary
+FROM Employee e
+WHERE e.salary > (
+  SELECT AVG(x.salary) FROM Employee x WHERE x.dept_id = e.dept_id
+);`],
+ ['Departments with more than 5 employees',`SELECT dept_id, COUNT(*) AS cnt
+FROM Employee
+GROUP BY dept_id
+HAVING COUNT(*) > 5;`],
+ ['Departments with zero employees (LEFT JOIN + IS NULL)',`SELECT d.name
+FROM Department d
+LEFT JOIN Employee e ON e.dept_id = d.id
+WHERE e.id IS NULL;
+-- same idea: customers who never ordered
+-- SELECT c.name FROM Customer c
+-- WHERE NOT EXISTS (SELECT 1 FROM Orders o WHERE o.cust_id = c.id);`],
+ ['Find duplicate emails',`SELECT email, COUNT(*) AS times
+FROM Person
+GROUP BY email
+HAVING COUNT(*) > 1;`],
+ ['Delete duplicates, keep the smallest id',`-- Oracle (ROWID trick)
+DELETE FROM Person
+WHERE ROWID NOT IN (SELECT MIN(ROWID) FROM Person GROUP BY email);
+
+-- portable
+DELETE FROM Person
+WHERE id NOT IN (SELECT MIN(id) FROM Person GROUP BY email);
+-- (MySQL needs the subquery wrapped: ... NOT IN (SELECT id FROM (SELECT MIN(id) id ...) t))`],
+ ['Running total of order amount per customer',`SELECT cust_id, order_date, amount,
+       SUM(amount) OVER (PARTITION BY cust_id ORDER BY order_date
+                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total
+FROM Orders;`],
+ ['Change from the previous order (LAG)',`SELECT cust_id, order_date, amount,
+       amount - LAG(amount) OVER (PARTITION BY cust_id ORDER BY order_date) AS diff
+FROM Orders;          -- first row of each customer gets NULL`],
+ ['Latest order per customer (ROW_NUMBER = exactly one)',`WITH ranked AS (
+  SELECT o.*,
+         ROW_NUMBER() OVER (PARTITION BY cust_id ORDER BY order_date DESC) AS rn
+  FROM Orders o
+)
+SELECT * FROM ranked WHERE rn = 1;`],
+ ['Monthly revenue (Oracle date formatting)',`SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, SUM(amount) AS revenue
+FROM Orders
+GROUP BY TO_CHAR(order_date, 'YYYY-MM')
+ORDER BY month;
+-- MySQL: DATE_FORMAT(order_date, '%Y-%m')`],
+ ['Pivot: count of employees per salary band (CASE)',`SELECT dept_id,
+       SUM(CASE WHEN salary < 50000 THEN 1 ELSE 0 END)                  AS low,
+       SUM(CASE WHEN salary BETWEEN 50000 AND 100000 THEN 1 ELSE 0 END) AS mid,
+       SUM(CASE WHEN salary > 100000 THEN 1 ELSE 0 END)                 AS high
+FROM Employee
+GROUP BY dept_id;`]
+];
+document.getElementById('sqlList').innerHTML=S.map((s,i)=>`<details><summary>${i+1}. ${esc(s[0])}</summary><div class="ans"><div class="codebox"><button data-copy="s-${i}">Copy</button><pre><code id="s-${i}">${esc(s[1])}</code></pre></div></div></details>`).join('');
+
+/* ---------- theory ---------- */
+const Q=[
+ ['OS','Process vs thread?','A process has its own address space. Threads of a process share code, data, heap and open files, but each thread has its own stack, registers and program counter. Thread switches are cheaper because the address space doesn’t change.'],
+ ['OS','4 necessary conditions for deadlock?','Mutual exclusion, hold and wait, no preemption, circular wait. All four must hold. Breaking any one prevents deadlock. The Banker’s algorithm is deadlock <i>avoidance</i>.'],
+ ['OS','Mutex vs semaphore?','A mutex is a lock with ownership: only the thread that locked it can unlock it. A counting semaphore lets N threads in (wait/P decrements, signal/V increments). A binary semaphore has no ownership.'],
+ ['OS','fork(); fork(); fork(); How many processes in total?','2³ = 8 processes (7 new children). With n forks there are 2ⁿ processes.'],
+ ['OS','Which page replacement algorithm suffers from Belady’s anomaly?','FIFO: more frames can cause more page faults. LRU and Optimal are stack algorithms and don’t suffer from it.'],
+ ['OS','What is thrashing and how do you fix it?','The CPU spends more time swapping pages than executing, because there are too many processes for the available frames. Fix it by lowering the degree of multiprogramming or using the working-set model or page-fault-frequency control.'],
+ ['OS','Which scheduling algorithm gives the minimum average waiting time?','SJF (non-preemptive), or SRTF in the preemptive case. The catch is that it can starve long jobs, which is fixed with aging. FCFS has the convoy effect. Round robin with a huge quantum behaves like FCFS.'],
+ ['OS','Paging vs segmentation and fragmentation?','Paging uses fixed-size pages: no external fragmentation, some internal fragmentation. Segmentation uses variable-size logical units: external fragmentation.'],
+ ['OS','32-bit logical address, 4 KB pages: how many page table entries?','4 KB = 2¹² so the offset is 12 bits, leaving 20 bits for the page number. That gives 2²⁰ ≈ 1M entries.'],
+ ['OS','The 3 requirements for a critical section solution?','Mutual exclusion, progress and bounded waiting.'],
+ ['OS','Zombie vs orphan process?','A zombie has finished, but its parent hasn’t called wait(), so its entry stays in the process table. An orphan’s parent died first, and it gets adopted by init/systemd.'],
+ ['DBMS','ACID?','Atomicity (all or nothing, via undo logs), Consistency (constraints hold), Isolation (concurrent transactions behave like serial ones), Durability (committed data survives crashes, via the redo/WAL log).'],
+ ['DBMS','Isolation levels and the anomalies each allows?','Read Uncommitted: dirty reads. Read Committed: non-repeatable reads (Oracle’s default). Repeatable Read: phantom reads. Serializable: none.'],
+ ['DBMS','Dirty vs non-repeatable vs phantom read?','Dirty: you read another transaction’s uncommitted change. Non-repeatable: you re-read the same row and get a different value. Phantom: you re-run a range query and get new rows.'],
+ ['DBMS','1NF, 2NF, 3NF, BCNF in one line each?','1NF: atomic values. 2NF: 1NF and no non-prime attribute depends on <i>part</i> of a candidate key. 3NF: 2NF and no transitive dependency (for X→A, X is a superkey or A is prime). BCNF: every determinant is a superkey.'],
+ ['DBMS','Clustered vs non-clustered index?','Clustered: the table rows themselves are stored in key order, so there’s only one per table. Non-clustered: a separate structure holding keys and pointers to rows, and you can have many. Indexes speed up reads but slow down INSERT and UPDATE.'],
+ ['DBMS','Why do databases use B+ trees instead of B trees?','In a B+ tree all data lives in the leaves, which are linked, so range scans are fast. Internal nodes hold only keys, so the fan-out is higher and the tree shorter, which means fewer disk reads.'],
+ ['DBMS','When is a schedule conflict-serializable?','When its precedence graph has no cycle. Two-phase locking guarantees conflict serializability. Strict 2PL also prevents cascading aborts.'],
+ ['DBMS','What is MVCC?','Writers create new row versions and readers see a consistent snapshot, so readers don’t block writers. Oracle rebuilds old versions from undo segments.'],
+ ['DBMS','Super, candidate, primary and foreign key?','Super key: any set that uniquely identifies a row. Candidate key: a minimal super key. Primary key: the chosen candidate key (not NULL). Foreign key: references another table’s key.'],
+ ['DBMS','WHERE vs HAVING; view vs materialized view?','WHERE filters rows before grouping, HAVING filters groups after. A view is a stored query. A materialized view stores the result and is refreshed periodically.'],
+ ['CN','OSI layers, and the layer of a hub, switch and router?','Physical, Data link, Network, Transport, Session, Presentation, Application. Hub = L1, switch = L2 (MAC), router = L3 (IP).'],
+ ['CN','TCP vs UDP?','TCP is connection-oriented, reliable, ordered, with flow and congestion control (HTTP, SSH). UDP is connectionless and fast with no guarantees (DNS, video, gaming).'],
+ ['CN','TCP 3-way handshake?','SYN → SYN-ACK → ACK. Connection close uses FIN/ACK in both directions (4 steps).'],
+ ['CN','Common ports?','HTTP 80, HTTPS 443, SSH 22, FTP 20/21, SMTP 25, DNS 53, DHCP 67/68.'],
+ ['CN','What does ARP do? DNS?','ARP maps an IP address to a MAC address on the local network. DNS maps a domain name to an IP address: browser cache → OS → resolver → root → TLD → authoritative server.'],
+ ['CN','How many usable hosts in a /26?','2⁶ = 64 addresses. Subtract the network and broadcast addresses: 62 usable.'],
+ ['CN','Which HTTP methods are idempotent?','GET, PUT, DELETE and HEAD. POST is not, and PATCH isn’t guaranteed to be. Codes: 200 OK, 201 Created, 301 Moved, 304 Not Modified, 400, 401 unauthenticated, 403 forbidden, 404, 500, 503.'],
+ ['CN','HTTP vs HTTPS?','HTTPS is HTTP over TLS. The TLS handshake verifies the server certificate and agrees a symmetric session key (using asymmetric crypto), then traffic is encrypted. Port 443.'],
+ ['OOP','Compile-time vs runtime polymorphism?','Compile time: function or operator overloading and templates. Runtime: virtual functions resolved through the vtable via a base pointer or reference.'],
+ ['OOP','Abstract class vs interface?','In C++, an abstract class has at least one pure virtual function (<code>= 0</code>) and can’t be instantiated. In Java, an abstract class can have state and constructors, and you extend only one. An interface gives a contract, and a class can implement many (default methods since Java 8).'],
+ ['OOP','Why make a base class destructor virtual?','So that <code>delete basePtr</code> calls the derived destructor too. Otherwise the derived part leaks (undefined behaviour). Constructors can’t be virtual.'],
+ ['OOP','Order of constructor and destructor calls with inheritance?','Constructors run base first, then derived. Destructors run in reverse: derived first, then base.'],
+ ['OOP','What is the diamond problem?','B and C both inherit from A, and D inherits from both, so D holds two copies of A. Fix it with <code>virtual</code> inheritance in C++. Java avoids it by allowing single class inheritance only.'],
+ ['OOP','sizeof an empty class in C++? Struct vs class?','1 byte, so every object has a unique address. Struct members are public by default, class members private.'],
+ ['OOP','Shallow vs deep copy; rule of three?','A shallow copy copies pointers, so both objects share memory and you get a double free. A deep copy copies the data. If you need a custom destructor, you need a custom copy constructor and copy assignment too.'],
+ ['OOP','Singleton and Factory in one line each?','Singleton: a private constructor plus a static <code>getInstance()</code>, giving one instance (watch out for thread safety). Factory: one method decides which subclass to create, so callers depend on the interface.'],
+ ['Java','== vs equals(); why is String immutable?','== compares references, equals() compares content. String is immutable for the string pool, safe sharing and hashing, and security.'],
+ ['Java','final vs finally vs finalize?','final: can’t be reassigned, overridden or extended. finally: a block that always runs after try/catch. finalize: a deprecated GC hook.'],
+ ['Java','JDK vs JRE vs JVM?','The JVM runs bytecode. The JRE is the JVM plus libraries. The JDK is the JRE plus compiler and tools.'],
+ ['C++','int a = 1e9; long long b = a * a; What is b?','Overflow, because the multiplication happens in int (undefined behaviour). Write <code>1LL * a * a</code>.'],
+ ['C++','-7 / 2 and -7 % 2 in C++?','-3 and -1. Division truncates toward zero, and the sign of % follows the dividend.'],
+ ['C++','i = i++ + ++i; output?','Undefined behaviour (before C++17 sequencing). If it’s an option, choose "undefined / compiler dependent".'],
+ ['C++','Static member variable vs static function?','A static member variable has one copy shared by all objects and is defined outside the class. A static member function has no <code>this</code> and can only access static members.']
+];
+const subs=['All',...new Set(Q.map(q=>q[0]))];let cur=store.get('sub','All');if(!subs.includes(cur))cur='All';
+const chips=document.getElementById('chips');
+function drawQ(){
+  chips.innerHTML=subs.map(s=>`<button aria-pressed="${s===cur}" data-sub="${s}">${s}${s==='All'?'':' ('+Q.filter(q=>q[0]===s).length+')'}</button>`).join('')+'<button id="openAll">Reveal all</button>';
+  document.getElementById('qList').innerHTML=Q.filter(q=>cur==='All'||q[0]===cur).map(q=>`<details><summary><span class="tag">${q[0]}</span>${esc(q[1])}</summary><p class="ans">${q[2]}</p></details>`).join('');
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='openAll'){const ds=[...document.querySelectorAll('#qList details')];const open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);b.textContent=open?'Hide all':'Reveal all';return}cur=b.dataset.sub;store.set('sub',cur);drawQ()});
+drawQ();
+}
+</script>
+</body>
+</html>
