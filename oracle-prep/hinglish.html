@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Application Engineer — Complete Hinglish Workbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ecebe7);--mute:light-dark(#5a5955,#a9a8a2);--plane:light-dark(#d8d8d4,#2a2a28);--soft:light-dark(#f1f1ee,#222220);--line:light-dark(#c9c9c4,#3a3a37);--yel:#ffe600;--code:light-dark(#f4f4f1,#121211);--acc:light-dark(#b45309,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:700}
+h2{font-size:clamp(24px,3.2vw,34px);font-weight:700;margin-bottom:8px}
+h3{font-size:19px;font-weight:700}
+p{margin:.45em 0 .85em;max-width:74ch}
+.band{padding-block:clamp(28px,4vw,54px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--soft)}
+.lede{color:var(--mute);font-size:17px;max-width:68ch}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);z-index:10;align-items:center}
+nav.scroll a{flex:none;text-decoration:none;padding:7px 13px;border:1px solid var(--line);border-radius:999px;font-size:14.5px;white-space:nowrap}
+nav.scroll a:hover{background:var(--plane)}
+nav.scroll button#themeBtn{margin-left:auto;flex:none;min-height:34px;padding:4px 12px;border-radius:999px;font-size:13.5px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+.meter{display:flex;align-items:center;gap:14px;margin:14px 0 4px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:14px;background:var(--plane);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--yel);border-right:2px solid #111;transition:width .4s}
+.meter b{white-space:nowrap;font-variant-numeric:tabular-nums}
+input,button{font:inherit;font-size:16px}
+input[type=search]{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(100%,420px)}
+button{min-height:40px;padding:6px 14px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--plane)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+.ck{width:24px;height:24px;margin:2px 0 0;accent-color:#111;cursor:pointer}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.scroll{overflow-x:auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.89em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.5;overflow-x:auto;margin:0}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.codebox{position:relative;margin:10px 0}
+.codebox button{position:absolute;top:8px;right:8px;min-height:30px;padding:2px 10px;font-size:12.5px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.panel{background:var(--plane);border-radius:12px;padding:18px 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font-weight:500;list-style-position:outside;margin-left:1.1em}
+details .ans{margin:8px 0 2px 1.1em;color:var(--ink);max-width:82ch}
+details .tag{display:inline-block;font-size:12.5px;color:var(--mute);margin-right:8px;min-width:3.4em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:14px}
+.cols ul,.cols ol{padding-left:1.2em;margin:6px 0}
+.cols li{margin:5px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;margin-top:16px}
+.note{font-size:14px;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+.top2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+@media(max-width:900px){.top2{grid-template-columns:minmax(0,1fr)}}
+.fun{display:grid;gap:12px}
+.fun .row{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px;align-items:start}
+.fun .lab{font-weight:700;line-height:1.2}
+.fun .lab small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.fun .fill{height:38px;background:var(--plane);border-radius:6px;display:flex;align-items:center;padding:0 12px;font-weight:700;white-space:nowrap;font-size:14.5px}
+.fun .row:last-child .fill{background:var(--yel);color:#111}
+.fun .what{font-size:14.5px;color:var(--mute);margin-top:4px}
+.days{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.days>li{display:grid;grid-template-columns:5.6em 40px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.days .d{font-size:21px;font-weight:700;line-height:1;white-space:nowrap}
+.days .d small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px}
+.days h3{font-size:17px}
+.days ul{margin:4px 0 0;padding-left:1.1em;color:var(--mute);font-size:15px}
+.days li.done h3{text-decoration:line-through}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.tools .note{margin-left:4px}
+details.prob{border:1px solid var(--line);border-radius:12px;padding:0;margin:10px 0;background:var(--bg)}
+details.prob>summary{padding:14px 16px;margin:0;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;cursor:pointer}
+details.prob>summary::-webkit-details-marker{display:none}
+details.prob>summary::before{content:"+";font-weight:700;width:1em;flex:none}
+details.prob[open]>summary::before{content:"−"}
+details.prob .pt{font-weight:700;font-size:17px}
+details.prob .meta{font-size:13px;color:var(--mute)}
+details.prob .ok{font-size:12.5px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:999px;padding:0 8px}
+.pbody{padding:0 16px 16px;border-top:1px solid var(--line)}
+.pbody h4{font-size:15px;margin:16px 0 6px}
+.pbody ol,.pbody ul{padding-left:1.3em;margin:4px 0}
+.pbody li{margin:5px 0}
+.pbody .solvedBtn{margin-top:14px}
+.badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap;font-weight:600}
+.badge.s{background:var(--yel);color:#111;border-color:#111}
+.badge.pdf{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;padding:8px 0 8px 2.4em;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
+.qa details{padding:12px 0}
+.qa details summary{font-weight:500}
+.qa .ans{margin-top:8px}
+.qa .ans p{margin:.3em 0 .6em}
+.qa .ans ul,.qa .ans ol{margin:4px 0 8px;padding-left:1.25em}
+.empty{color:var(--mute);padding:14px 0}
+.callout{border-left:4px solid var(--yel);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0}
+.round-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:14px}
+.round-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.round-card h3{margin-bottom:6px;font-size:17px}
+.round-card ul{padding-left:1.15em;margin:6px 0 0;font-size:14.5px}
+.round-card li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.fun .row{grid-template-columns:minmax(0,1fr)}.days>li{grid-template-columns:4.6em 34px minmax(0,1fr)}.days .d{font-size:19px}.pbody{padding:0 10px 12px}details.prob>summary{padding:12px 10px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#plan">Plan &amp; Target</a>
+  <a href="#exact">Gandhinagar Map</a>
+  <a href="#think">Kaise Sochein</a>
+  <a href="#problems">DSA (72)</a>
+  <a href="#puzzles">Puzzles (66)</a>
+  <a href="#output">Output (58)</a>
+  <a href="#oop">OOP &amp; C++</a>
+  <a href="#os">OS</a>
+  <a href="#dbms">DBMS</a>
+  <a href="#sql">SQL (30)</a>
+  <a href="#cn">Networks</a>
+  <a href="#django">Django / Java</a>
+  <a href="#resume">CV &amp; Projects</a>
+  <a href="#day">Interview Day</a>
+  <button id="themeBtn" type="button" aria-label="Toggle theme">Theme</button>
+</nav>
+
+<header class="band" id="plan">
+ <div class="wrap">
+  <h1>Oracle Application Engineer: Complete Hinglish Workbook</h1>
+  <p class="lede">Is ek page pe sab kuch <b>seedhi Hinglish</b> mein hai — taaki concepts fataphat dimaag mein baithein aur time bache. Original English files bilkul untouched hain. Isme <b>72 C++17-verified DSA problems</b>, <b>66 Puzzles</b>, <b>58 Output Traps</b>, <b>30 SQL Queries</b>, poori <b>CS Theory (OOP, OS, DBMS, CN, Django, Java)</b>, aur <b>Gandhinagar Application Engineer PDF + Senior Review</b> ke saare missing topics included hain.</p>
+
+  <div class="callout">
+    <b>Sach baat (Honest Selection Check):</b> Sirf purani <code>index.html</code> padhne se <b>80%</b> prep hoti thi, par <b>PDF wale exact interview</b> ke <b>6 bade gaps</b> miss ho rahe the: <i>Cube Puzzle, Group Anagrams, String Permutations (with duplicates), Move Zeroes, Single-pass Valid Sudoku, Manager with Highest Direct/Total Reports SQL, Friend Functions deep-dive</i>, aur <i>CV/STAR + Project Defense</i>. Ab yeh sab is Hinglish workbook mein add ho chuka hai. Agar tum har ★ aur <span class="badge pdf">PDF</span> topic bina dekhe paper pe solve aur dry-run kar paate ho, toh tum selection-ready ho!
+  </div>
+
+  <div class="top2">
+    <div>
+      <h3 style="margin-bottom:10px">Oracle Selection Funnel (Dono Reviews Combined)</h3>
+      <div class="fun" id="funnel"></div>
+      <p class="note">Review 1 (45 → 20 → 7 → 4) + Review 2 Gandhinagar PDF (54 OA shortlist → 3 Tech Rounds → HR Selected). Pattern almost same rehta hai!</p>
+    </div>
+    <div>
+      <div class="meter"><div class="bar" aria-hidden="true"><i id="pbar"></i></div><b id="ptext">0 of 7 days</b></div>
+      <ol class="days" id="days"></ol>
+    </div>
+  </div>
+ </div>
+</header>
+
+<section class="band alt" id="exact">
+ <div class="wrap">
+  <h2>Gandhinagar Application Engineer (PDF + Senior Review) — Exact Round Map</h2>
+  <p class="lede">Yeh wahi exact questions hain jo last Gandhinagar drive aur senior ke interview mein pooche gaye. Pehle inhe 100% pakka karo — har link seedha solution pe le jayega.</p>
+  <div class="round-grid">
+    <div class="round-card">
+      <h3>Round 1: OA (HackerRank · 90 min)</h3>
+      <ul>
+        <li><b>~40 MCQs:</b> OS, DBMS, SQL (NULL traps!), CN, C++ pointers/OOP output, Aptitude/TSD.</li>
+        <li><b>2 DSA (Easy–Medium):</b> Hashing, Sliding Window, Graph Adj List, ya Django REST task (recent drive).</li>
+        <li><b>Target:</b> Top ~45–54 students shortlist hote hain. Extra debug print mat lagana, <code>long long</code> aur empty-input guards dhyan rakhna.</li>
+      </ul>
+    </div>
+    <div class="round-card">
+      <h3>Tech Round 1 (Whiteboard · 45–60 min)</h3>
+      <ul>
+        <li><b>Puzzles:</b> <a href="#puzzles">25 Horses (5 tracks)</a>, <a href="#puzzles">27-Cube Painted Puzzle (0/1/2/3 faces)</a>.</li>
+        <li><b>DSA (PDF):</b> <a href="#p-groupanagrams">Group Anagrams</a>, <a href="#p-strperms">String Permutations (unique + duplicates)</a>.</li>
+        <li><b>DSA (Senior R1):</b> <a href="#p-zigzag">Zigzag Conversion (numRows=1 base case!)</a>, <a href="#p-lvp">Longest Valid Parentheses</a>.</li>
+        <li><b>OOP &amp; C++:</b> <a href="#oop">Virtual Functions &amp; Dynamic Polymorphism</a>, <a href="#oop">Friend Functions Deep-Dive</a>, <a href="#output">C++ Output Prediction</a>.</li>
+        <li><b>CV/Soft-skill:</b> <a href="#resume">Intro + "Adjustability" STAR story</a> + "Rate your interview".</li>
+      </ul>
+    </div>
+    <div class="round-card">
+      <h3>Tech Round 2 (Grilling · 60–80 min)</h3>
+      <ul>
+        <li><b>Hard SQL (PDF):</b> <a href="#sql">Manager with Highest Direct Reports (aur Total Subtree Reports!)</a>.</li>
+        <li><b>Follow-up SQL:</b> <a href="#sql">Second Highest Salary</a> (ties, NULL, 1 row edge cases).</li>
+        <li><b>Two Pointers (PDF):</b> <a href="#p-movezeroes">Move Zeroes (O(n), 1 pass, O(1) space)</a>.</li>
+        <li><b>Linked List (PDF):</b> <a href="#p-revk">Reverse Linked List in k-Groups</a> (LC 25 vs GFG leftover clarify!).</li>
+        <li><b>Senior R2:</b> <a href="#p-restoreip">Restore IP Addresses</a> + TSD puzzles + Output snippets + Simple OOP.</li>
+        <li><b>Pressure Test:</b> Interviewer jaan-boojh ke cross-question karega — calm raho, reason step-by-step bolo!</li>
+      </ul>
+    </div>
+    <div class="round-card">
+      <h3>Tech Round 3 (45 min) &amp; HR (20 min)</h3>
+      <ul>
+        <li><b>Part 1 (PDF R4):</b> <a href="#p-validsudoku">Validate Sudoku in Single Pass</a> (3 bitmasks, 1 loop).</li>
+        <li><b>Part 2 (Both Reviews!):</b> <a href="#p-sudoku">Sudoku Solver WITHOUT Backtracking</a> (Constraint Propagation: Naked + Hidden Singles, aur NP-complete trade-off!).</li>
+        <li><b>Easy Puzzles:</b> 2 quick logic/math puzzles from <a href="#puzzles">Puzzles</a>.</li>
+        <li><b>HR Round:</b> Company culture, team work split, CTC breakdown (Base + Bonus + RSU vesting), relocation.</li>
+      </ul>
+    </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="think">
+ <div class="wrap">
+  <h2>Naya Problem Dekh Ke Kaise Sochein? (Whiteboard Protocol)</h2>
+  <p class="lede">Oracle interviewers answer se zyada yeh dekhte hain ki tum <b>sochte kaise ho</b> aur <b>edge cases khud pakadte ho ya nahi</b>. Har problem pe yahi 8 steps follow karo:</p>
+  <div class="cols">
+   <div>
+    <ol class="steps">
+      <li><b>Problem repeat karo aur constraints poochho:</b> "Sir, kya input empty ho sakta hai? Negatives, duplicates, ya sorted hai? Agar answer na mile toh kya return karna hai?"</li>
+      <li><b>Ek chhota example haath se solve karo:</b> Dekho tumhara dimaag kya track kar raha hai — wahi variable ya data structure code mein aayega.</li>
+      <li><b>Brute force pehle bol do (1 line mein):</b> "Brute force all pairs check karke O(n²) lega." Isse confirm hota hai ki tumhe question clear hai.</li>
+      <li><b>Repeated kaam dhundho aur hatao:</b> Right side wali table use karo ("yeh step baar-baar ho raha hai, toh HashMap/Stack/Two Pointer lagaunga").</li>
+      <li><b>Code likhne se pehle confirm karo:</b> "Main X approach use karunga kyunki isse O(n) ho jayega. Shall I code it?"</li>
+      <li><b>Guards aur base cases SABSE PEHLE likho:</b> <code>if (n == 0)</code>, <code>numRows == 1</code>, <code>!head</code> — senior ne yahi miss kiya tha!</li>
+      <li><b>Khud dry-run karo (paper pe table bana ke):</b> Sample + ek corner case (empty, single element, duplicate) pe variables trace karo.</li>
+      <li><b>Time aur Space complexity khud batao:</b> Bina pooche bol do, aur ek follow-up optimisation mention kar do.</li>
+    </ol>
+   </div>
+   <div class="card">
+    <h3>Repeated Kaam → Sahi Data Structure / Pattern</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Question mein dikhe…</th><th>Kya use karna hai</th></tr></thead>
+      <tbody>
+        <tr><td>Same range ka sum baar-baar nikalna</td><td>Prefix sums (+ HashMap if negatives)</td></tr>
+        <tr><td>Overlapping subarray/substring scan karna</td><td>Sliding window (2 pointers)</td></tr>
+        <tr><td>"Kya X pehle aaya hai?" loop se poochhna</td><td>Hash set / Hash map — O(1)</td></tr>
+        <tr><td>Sorted array mein pair/triplet ya in-place partition</td><td>Two pointers</td></tr>
+        <tr><td>Answer 1, 2, 3… try karne pe False→True flip ho</td><td>Binary search on answer</td></tr>
+        <tr><td>Badalte set mein baar-baar min/max ya Kth chahiye</td><td>Heap (<code>priority_queue</code>)</td></tr>
+        <tr><td>Har element ke liye "next greater / prev smaller"</td><td>Monotonic stack</td></tr>
+        <tr><td>Same recursive call baar-baar aa rahi hai</td><td>DP (Recursion → Memo → Table)</td></tr>
+        <tr><td>Unweighted graph/grid mein minimum steps</td><td>BFS (Multi-source if many starts)</td></tr>
+        <tr><td>Prerequisites / dependency order / cycle check</td><td>Topological sort (Kahn's BFS)</td></tr>
+        <tr><td>Groups merge karna, "A aur B connected hain?"</td><td>Union-Find (DSU)</td></tr>
+        <tr><td>Saare combinations/permutations/boards banana</td><td>Backtracking (Choose → Recurse → Undo)</td></tr>
+      </tbody>
+    </table></div>
+    <h3 style="margin-top:14px">Constraints → Time Complexity Target (1 sec ≈ 10⁸ ops)</h3>
+    <p><code>n ≤ 10</code> → O(n!) · <code>n ≤ 20</code> → O(2ⁿ) · <code>n ≤ 500</code> → O(n³) · <code>n ≤ 5000</code> → O(n²) · <code>n ≤ 10⁶</code> → O(n log n) / O(n) · <code>n ≥ 10⁹</code> → O(log n) / O(1).</p>
+    <h3 style="margin-top:10px">C++ OA &amp; Whiteboard Traps (Mat Bhoolna)</h3>
+    <p class="note">1) <code>v.size() - 1</code> jab <code>v</code> empty ho toh unsigned wrap hota hai — hamesha <code>(int)v.size() - 1</code> likho. 2) Overflow: <code>1LL * a * b</code> aur <code>accumulate(..., 0LL)</code>. 3) <code>unordered_map</code> mein <code>m[k]</code> nayi key insert kar deta hai; check karne ke liye <code>count()</code> ya <code>find()</code> use karo.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="problems">
+ <div class="wrap">
+  <h2>Problem Book (72 Complete C++17 Problems — Hinglish Mein)</h2>
+  <p>Har card ke andar: <b>Problem</b> → <b>Sochne ka tareeka (Hinglish)</b> → <b>Dry Run</b> → <b>Tested C++17 Code</b> → <b>Complexity</b> → <b>Edge Cases</b> → <b>Interviewer Follow-ups</b>. Pehle 15–20 min paper pe khud try karo, phir kholo. <span class="badge s">★</span> = High priority, <span class="badge pdf">PDF</span> = Exact Gandhinagar PDF / Senior Review question.</p>
+  <div class="tools">
+    <input type="search" id="pq" placeholder="Search problems (e.g. sudoku, anagram, 283)…" aria-label="Search problems">
+    <button id="starOnly" aria-pressed="false">★ Priority</button>
+    <button id="pdfOnly" aria-pressed="false">Exact Review / PDF Only</button>
+    <span class="note" id="pcount"></span>
+  </div>
+  <div class="chips" id="pchips"></div>
+  <div id="plist"></div>
+ </div>
+</section>
+
+<section class="band" id="puzzles">
+ <div class="wrap">
+  <h2>Puzzles &amp; Aptitude (66 Puzzles — Step-by-Step Hinglish Reasoning)</h2>
+  <p>Puzzle round mein interviewer final number se zyada yeh dekhta hai ki tum <b>chhote case se start karke pattern kaise pakadte ho</b>. Har puzzle ko 5 min khud socho, phir answer dekho.</p>
+  <div class="cols" id="aptCards"></div>
+  <div class="chips" id="zchips"></div>
+  <div class="qa" id="zlist"></div>
+ </div>
+</section>
+
+<section class="band alt" id="output">
+ <div class="wrap">
+  <h2>Output Prediction (58 Traps: Compile Error, Runtime Error, ya Output?)</h2>
+  <p>Rule #1: Pehle decide karo ki <b>Compile Error</b>, <b>Runtime Error</b>, ya <b>Valid Output</b> hai — phir line-by-line trace karo. Yahi Round 1/2 mein pooche jaate hain.</p>
+  <div class="chips" id="ochips"></div>
+  <div class="qa" id="olist"></div>
+ </div>
+</section>
+
+<section class="band" id="oop">
+ <div class="wrap">
+  <h2>OOP &amp; C++ in Depth (Virtual, Dynamic Polymorphism, Friend Functions + LLD)</h2>
+  <p class="note">PDF Round 2 mein <b>virtual functions, dynamic polymorphism, aur friend functions</b> pe detail grilling hui thi — niche Q2, Q3, Q8, aur Q21 specially deep-dive hain.</p>
+  <div class="qa" id="t-oop"></div>
+ </div>
+</section>
+
+<section class="band alt" id="os">
+ <div class="wrap">
+  <h2>Operating Systems in Depth (23 Core Concepts)</h2>
+  <div class="qa" id="t-os"></div>
+ </div>
+</section>
+
+<section class="band" id="dbms">
+ <div class="wrap">
+  <h2>DBMS in Depth (Oracle ka Home Ground — 20 Deep-Dives)</h2>
+  <div class="qa" id="t-dbms"></div>
+ </div>
+</section>
+
+<section class="band alt" id="sql">
+ <div class="wrap">
+  <h2>SQL Mastery (30 Queries — PDF Manager Direct Reports + Classic Patterns)</h2>
+  <p>Base tables: <code>Employee(id, name, salary, dept_id, manager_id, hire_date)</code>, <code>Department(id, name)</code>, <code>Orders(id, cust_id, amount, order_date)</code>, <code>Customer(id, name, city)</code>, <code>Logs(id, num)</code>. Query <b>#27</b> exact PDF Round 3 wala hard query hai (dono interpretations ke saath!). Pehle paper pe likho, phir kholo.</p>
+  <div class="cols" style="margin-bottom:14px">
+    <div class="card">
+      <h3>SQL Execution Order (Alias error kyun aata hai?)</h3>
+      <p><b>FROM / JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → FETCH/LIMIT</b></p>
+      <p class="note">Isliye <code>WHERE</code> mein SELECT ka alias ya window function (<code>DENSE_RANK()</code>) nahi chal sakta — subquery/CTE mein wrap karke bahar filter karo!</p>
+    </div>
+    <div class="card">
+      <h3>Oracle SQL &amp; NULL Traps (MCQ + Interview Favs)</h3>
+      <p>1) <code>NOT IN (subquery)</code> mein ek bhi <code>NULL</code> aaya toh <b>0 rows</b> milengi — hamesha <code>NOT EXISTS</code> use karo. 2) <code>COUNT(*)</code> NULL rows ginta hai, <code>COUNT(col)</code> NULL skip karta hai (LEFT JOIN mein <code>COUNT(e.id)</code> likho!). 3) Oracle mein <code>''</code> (empty string) bhi NULL hota hai, aur <code>DUAL</code> 1-row dummy table hai.</p>
+    </div>
+  </div>
+  <div class="qa" id="sqlList"></div>
+ </div>
+</section>
+
+<section class="band" id="cn">
+ <div class="wrap">
+  <h2>Computer Networks in Depth (19 Topics)</h2>
+  <div class="qa" id="t-cn"></div>
+ </div>
+</section>
+
+<section class="band alt" id="django">
+ <div class="wrap">
+  <h2>Django, REST &amp; Java Basics</h2>
+  <div class="cols">
+    <div><div class="codebox"><button data-copy="drfCode">Copy</button><pre><code id="drfCode"></code></pre></div></div>
+    <div class="qa" id="t-dj"></div>
+  </div>
+  <h3 style="margin-top:24px">Java (Oracle owns Java — basics pakka rakho!)</h3>
+  <div class="qa" id="t-java"></div>
+ </div>
+</section>
+
+<section class="band" id="resume">
+ <div class="wrap">
+  <h2>CV Walkthrough, STAR Stories &amp; Project Defense</h2>
+  <p class="lede">Review 1 mein candidate CV ke ek soft-skill word ("Adjustability") pe atka tha, aur PDF Round 2 mein pressure-grilling hui thi. Yeh section dono ko 100% cover karta hai.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>60-Second Intro Script (Smooth &amp; Crisp)</h3>
+      <ol>
+        <li><b>Who you are:</b> Name, B.Tech CSE (IIIT Surat), backend + databases + AI-driven systems banana pasand hai.</li>
+        <li><b>Project 1 (ScholarDive):</b> 1 line mein problem + stack (Django/REST, MongoDB, Qdrant vector DB, embeddings) + impact/metric.</li>
+        <li><b>Project 2 (Unreal MCP Server):</b> AI clients ko Unreal Engine tools/actions se connect karne wala Model Context Protocol server.</li>
+        <li><b>Core Strengths:</b> DSA in C++, Python/Django backend, SQL &amp; database internals.</li>
+        <li><b>Why Oracle:</b> "Main scalable data systems aur APIs pe kaam karta hoon — Oracle ke database aur cloud applications engineering stack se yeh directly align karta hai."</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>CV ke Har Word ke Liye 1 STAR Story (Situation–Task–Action–Result)</h3>
+      <p class="note">Jo bhi adjective CV pe likha hai (Adjustability, Leadership, Teamwork, Ownership), uska 60–90 sec ka real example ready rakho:</p>
+      <ul>
+        <li><b>Adjustability / Adaptability:</b> "Last-minute requirement/API change ya team member ke bimar hone pe kaise scope re-plan karke deadline hit ki."</li>
+        <li><b>Hardest Bug Owned:</b> Exact symptom → kaise debug kiya (logs/repro) → root cause → permanent fix + kya seekha.</li>
+        <li><b>Team Disagreement:</b> Tech choice pe debate → data/benchmarks ke basis pe decision → positive outcome.</li>
+        <li><b>Tight Deadline Learning:</b> Naya tool/framework (e.g., Qdrant ya MCP protocol) 2–3 din mein padhke ship kiya.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:22px">Project Defense Questions (Interviewer Cross-Questioning)</h3>
+  <div class="qa" id="t-proj"></div>
+ </div>
+</section>
+
+<section class="band alt" id="day">
+ <div class="wrap">
+  <h2>Interview Day &amp; Pressure-Handling Playbook</h2>
+  <div class="cols">
+    <div>
+      <h3>Room ke Andar (Whiteboard Rules)</h3>
+      <ul>
+        <li>2 printed CV copies, pen, aur blank sheets saath rakho (offline round mein paper pe code likhwate hain).</li>
+        <li><b>30 seconds se zyada chup mat raho:</b> Dimaag mein jo chal raha hai bolte raho ("Main brute force dekh raha hoon... yahan repeated work yeh hai...").</li>
+        <li><b>Jab interviewer test case de:</b> Samajh jao code mein edge-case bug hai! Defend mat karo — calmly variable table bana ke trace karo aur fix karo.</li>
+        <li><b>Pressure Grilling (PDF R3):</b> Interviewer jaan-boojh ke puchhega "Are you sure? Why not X?" Agar tumhara logic sahi hai, toh smile ke saath reason do. Agar galti pakdi jaye, toh turant accept karke fix karo: "Good catch sir, yahan `slow != fast` guard chahiye."</li>
+        <li><b>"Rate your interview" (Review 1 R1):</b> Honest aur mature answer do: <i>"Around 7.5/10 — approach aur complexity sahi thi, ek base case pehle miss hua tha jo ab main guards-first likh ke fix kar raha hoon."</i></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Unse Poochhne ke Liye Smart Questions</h3>
+      <ul>
+        <li>"Oracle Application Engineer role mein new grad ka pehla 3-month project kaisa hota hai?"</li>
+        <li>"Team mein backend/database logic aur cloud services ka split kya rehta hai?"</li>
+        <li>"First year mein ek fresher ko standout karne ke liye kin skills pe focus karna chahiye?"</li>
+      </ul>
+      <h3>HR Round (PDF R5 + Review 1 R4)</h3>
+      <ul>
+        <li>Standard behavioural skip ho sakta hai — seedha role, work culture, Gandhinagar/location preference, aur CTC breakdown (Base + Joining Bonus + RSU vesting schedule) discuss hoga.</li>
+        <li>Relocation aur kisi bhi team mein kaam karne ke liye clearly "Yes, flexible hoon" bolo.</li>
+        <li>"Further studies (MS/MTech/MBA)?" → Clear commitment dikhao ki abhi full-time industry engineering aur Oracle mein grow karna priority hai.</li>
+      </ul>
+    </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap note">Saare 72 C++17 programs g++ se compiled &amp; tested hain. Progress sirf is browser ke localStorage mein save hota hai.</div></footer>
+
+<script src="data-hi/problems1.js"></script>
+<script src="data-hi/problems2.js"></script>
+<script src="data-hi/problems3.js"></script>
+<script src="data-hi/problems4.js"></script>
+<script src="data-hi/problems5.js"></script>
+<script src="data-hi/problems6.js"></script>
+<script src="data-hi/puzzles.js"></script>
+<script src="data-hi/output.js"></script>
+<script src="data-hi/theory1.js"></script>
+<script src="data-hi/theory2.js"></script>
+<script src="data-hi/sql.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ivhi:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ivhi:'+k,JSON.stringify(v))}catch(e){}}};
+const codeBlock=(id,code)=>`<div class="codebox"><button data-copy="${id}">Copy</button><pre><code id="${id}">${esc(code)}</code></pre></div>`;
+const PROBS=window.PROBS||[],PZ=window.PZ||[],OUT=window.OUT||[],TH=window.TH||{},SQL=window.SQLQ||[];
+
+/* theme toggle */
+const root=document.documentElement;
+const savedTheme=store.get('theme','');
+if(savedTheme==='light'||savedTheme==='dark')root.setAttribute('data-theme',savedTheme);
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  const nxt=cur==='dark'?'light':'dark';
+  root.setAttribute('data-theme',nxt);
+  store.set('theme',nxt);
+});
+
+/* funnel */
+const F=[
+ ['OA (R1)',54,'90 min HackerRank','~40 MCQs (OS/DBMS/SQL/CN/C++) + 2 Easy-Med DSA (+ Django REST in recent OA)'],
+ ['Tech 1',45,'Whiteboard 60m','25 Horses, 27-Cube Puzzle, Group Anagrams / String Perms / Zigzag + LVP, Virtual/Friend/Polymorphism, C++ Output, CV'],
+ ['Tech 2',20,'Grilling 60-80m','Hard SQL (Manager Direct Reports + 2nd Salary), Move Zeroes, Reverse k-Groups, Restore IP, TSD Puzzles, OOP'],
+ ['Tech 3',7,'Senior 45m','Single-pass Valid Sudoku + Sudoku Solver WITHOUT Backtracking, 2 easy puzzles'],
+ ['HR',4,'20 min','Company culture, team allocation, CTC breakdown (Base/Bonus/RSU), Gandhinagar relocation']
+];
+document.getElementById('funnel').innerHTML=F.map(f=>`<div class="row"><div class="lab">${f[0]}<small>${f[2]}</small></div><div><div class="fill" style="width:${Math.max(f[1]/54*100,26)}%">${f[1]} students</div><div class="what">${f[3]}</div></div></div>`).join('');
+
+/* 7-day hinglish plan */
+const D=[
+ ['Exact PDF + Senior R1 Priority','Strings & Two Pointers ★/PDF: Zigzag, LVP, Group Anagrams, Move Zeroes, String Perms','Puzzles: 25 Horses + 27-Cube Puzzle + Logic 1–12','OOP Deep-Dive: Virtual, Dynamic Polymorphism, Friend Functions'],
+ ['Arrays, Hashing, Window + Output','Arrays, Hashing & Binary Search ke saare problems (Trapping Rain Water, Subarray K, Rotated Search, Sort Colors)','C++ Output Prediction #1–35 (CE vs RE vs Output pehle decide karo!)','TSD & Work formulas + Puzzles 13–28'],
+ ['Linked Lists, Trees + Full OOP','Reverse k-Group (both LC & GFG!), LRU Cache, Copy Random Pointer, LCA, Validate BST, Diameter','Remaining OOP/C++ Q&As + Parking Lot LLD paper pe','C++ Remaining + Java/Python Output Prediction'],
+ ['DBMS + SQL (Exact PDF Hard Query!)','DBMS in full (MVCC, Undo/Redo, Isolation, B+ Trees, Normalization, Oracle Arch)','SQL #1–30 paper pe likho — especially #27 (Manager Direct vs Total Reports!) & #1 (2nd Salary)','Graphs: Basics, Islands, Course Schedule II, Dijkstra, DSU'],
+ ['Backtracking (Sudoku!) + DP','Valid Sudoku (1 pass) + Sudoku Solver WITHOUT Backtracking + Restore IP + Word Search','DP 3-step recipe + House Robber, Coin Change, Knapsack, Edit Distance, Word Break','Puzzles 29–48'],
+ ['OS + CN + Django/Java + CV Defense','OS + CN full Hinglish revision (Deadlocks, Paging, TCP/HTTPS, Subnetting)','Django/REST + Java basics','CV Intro (60s) + STAR stories (Adjustability!) + Project Defense'],
+ ['Mock Drill + Paper Dry-Run','Saare ★ aur PDF problems bina dekhe paper pe likh ke dry-run karo','Galti hui toh base case/edge cases note karo','Mock Round 1 & 2 full simulation + achi neend!']
+];
+const done=store.get('days',[]);
+function drawDays(){
+  document.getElementById('days').innerHTML=D.map((d,i)=>`<li class="${done.includes(i)?'done':''}"><span class="d">Day ${i+1}<small>Step ${i+1}</small></span><input type="checkbox" class="ck" data-i="${i}" ${done.includes(i)?'checked':''} aria-label="Mark day ${i+1} done"><div><h3>${esc(d[0])}</h3><ul>${d.slice(1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></li>`).join('');
+  document.getElementById('pbar').style.width=(done.length/D.length*100)+'%';
+  document.getElementById('ptext').textContent=done.length+' of '+D.length+' days';
+}
+document.getElementById('days').addEventListener('change',e=>{const i=+e.target.dataset.i;if(Number.isNaN(i))return;const k=done.indexOf(i);if(e.target.checked&&k<0)done.push(i);if(!e.target.checked&&k>=0)done.splice(k,1);store.set('days',done);drawDays()});
+drawDays();
+
+/* problem book */
+const solved=store.get('solved',[]);
+const pats=['All',...new Set(PROBS.map(p=>p.pat))];
+let pat=store.get('pat','All');if(!pats.includes(pat))pat='All';let starOnly=false;let pdfOnly=false;let q='';
+const li=a=>(a||[]).map(x=>`<li>${x}</li>`).join('');
+function probHTML(p){
+  return `<details class="prob" id="p-${p.id}" data-id="${p.id}"><summary><span class="pt">${esc(p.title)}</span>${p.star?'<span class="badge s">★</span>':''}${p.pdf?'<span class="badge pdf">PDF</span>':''}<span class="meta">${esc(p.pat)} · ${esc(p.lvl)}${p.lc?' · LC '+p.lc:''}</span>${solved.includes(p.id)?'<span class="ok">solved</span>':''}</summary><div class="pbody">
+  <h4>Problem</h4>${p.statement}${p.ex?`<pre>${esc(p.ex)}</pre>`:''}
+  <h4>Sochne ka tareeka (Hinglish)</h4><ol>${li(p.think)}</ol>
+  ${p.dry?`<h4>Dry run (Step-by-step)</h4><pre>${esc(p.dry)}</pre>`:''}
+  <h4>Full C++17 Solution</h4>${codeBlock('code-'+p.id,p.code)}
+  <p><b>Complexity:</b> ${p.cx}</p>
+  ${p.edge?`<h4>Edge cases jo bol ke batane hain</h4><ul>${li(p.edge)}</ul>`:''}
+  ${p.follow?`<h4>Interviewer follow-ups</h4><ul>${li(p.follow)}</ul>`:''}
+  <button class="solvedBtn" data-solve="${p.id}">${solved.includes(p.id)?'Mark as not solved':'Mark as solved'}</button></div></details>`;
+}
+function drawProbs(){
+  document.getElementById('pchips').innerHTML=pats.map(c=>`<button aria-pressed="${c===pat}" data-c="${esc(c)}">${esc(c)}${c==='All'?' ('+PROBS.length+')':' ('+PROBS.filter(p=>p.pat===c).length+')'}</button>`).join('');
+  const ql=q.toLowerCase();
+  const list=PROBS.filter(p=>(pat==='All'||p.pat===pat)&&(!starOnly||p.star)&&(!pdfOnly||p.pdf)&&(!ql||(p.title+' '+p.pat+' '+p.lc+' '+(p.pdf?'pdf':'')).toLowerCase().includes(ql)));
+  document.getElementById('plist').innerHTML=list.map(probHTML).join('')||'<p class="empty">Koi match nahi mila. Search clear karo ya "All" dabao.</p>';
+  document.getElementById('pcount').textContent=solved.length+' of '+PROBS.length+' solved (showing '+list.length+')';
+}
+document.getElementById('pchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pat=b.dataset.c;store.set('pat',pat);drawProbs()});
+document.getElementById('pq').addEventListener('input',e=>{q=e.target.value;drawProbs()});
+document.getElementById('starOnly').addEventListener('click',e=>{starOnly=!starOnly;e.target.setAttribute('aria-pressed',starOnly);drawProbs()});
+document.getElementById('pdfOnly').addEventListener('click',e=>{pdfOnly=!pdfOnly;e.target.setAttribute('aria-pressed',pdfOnly);drawProbs()});
+document.getElementById('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-solve]');if(!b)return;const id=b.dataset.solve;const k=solved.indexOf(id);if(k<0)solved.push(id);else solved.splice(k,1);store.set('solved',solved);
+  const det=document.getElementById('p-'+id);const was=det.open;const p=PROBS.find(x=>x.id===id);const tmp=document.createElement('div');tmp.innerHTML=probHTML(p);const nd=tmp.firstElementChild;nd.open=was;det.replaceWith(nd);document.getElementById('pcount').textContent=solved.length+' of '+PROBS.length+' solved'});
+drawProbs();
+
+/* generic Q&A renderer with category chips */
+function qaList(listId,chipsId,items,codeKey){
+  const cats=['All',...new Set(items.map(x=>x.c))];let cur='All';
+  function draw(){
+    if(chipsId)document.getElementById(chipsId).innerHTML=cats.map(c=>`<button aria-pressed="${c===cur}" data-c="${esc(c)}">${esc(c)}${c==='All'?' ('+items.length+')':' ('+items.filter(x=>x.c===c).length+')'}</button>`).join('');
+    document.getElementById(listId).innerHTML=items.map((x,i)=>[x,i]).filter(([x])=>cur==='All'||x.c===cur).map(([x,i])=>`<details><summary>${chipsId?'<span class="tag">'+esc(x.c)+'</span>':''}${x.pdf?'<span class="badge pdf" style="margin-right:6px">PDF</span>':''}${x.q}</summary>${x.code?codeBlock(codeKey+i,x.code):''}<div class="ans">${x.a}</div>${x.post?codeBlock(codeKey+'p'+i,x.post):''}</details>`).join('');
+  }
+  if(chipsId)document.getElementById(chipsId).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;draw()});
+  draw();
+}
+qaList('zlist','zchips',PZ,'pz');
+qaList('olist','ochips',OUT,'out');
+qaList('sqlList',null,SQL,'sq');
+for(const k of ['oop','os','dbms','cn','dj','java','proj'])if(TH[k])qaList('t-'+k,null,TH[k],'th'+k);
+document.getElementById('aptCards').innerHTML=(window.APT||[]).map(a=>`<div class="card"><h3>${a.t}</h3>${a.h}</div>`).join('');
+if(window.DRF)document.getElementById('drfCode').textContent=window.DRF;
+
+/* deep link: #p-id opens the problem (clears active filters if needed) */
+function openHash(){const h=location.hash.slice(1);if(h.startsWith('p-')){let d=document.getElementById(h);if(!d){pat='All';starOnly=false;pdfOnly=false;q='';document.getElementById('pq').value='';document.getElementById('starOnly').setAttribute('aria-pressed','false');document.getElementById('pdfOnly').setAttribute('aria-pressed','false');drawProbs();d=document.getElementById(h)}if(d){d.open=true;d.scrollIntoView()}}}
+window.addEventListener('hashchange',openHash);openHash();
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-copy]');if(!b)return;const el=document.getElementById(b.dataset.copy);if(!el)return;try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied'}catch(err){b.textContent='Select text to copy'}setTimeout(()=>b.textContent='Copy',1600)});
+}
+</script>
+</body>
+</html>
