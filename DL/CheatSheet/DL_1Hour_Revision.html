@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS743 DL — 1-Hour Revision</title>
+<style>
+@page { size: A4; margin: 12mm; }
+body { font-family: Georgia, "DejaVu Serif", serif; max-width: 820px; margin: 0 auto; padding: 16px; font-size: 15px; line-height: 1.5; color: #111; }
+h1 { font-size: 24px; margin-bottom: 2px; }
+.sub { color: #555; margin-top: 0; }
+h2 { font-size: 19px; border-bottom: 2px solid #222; padding-bottom: 2px; margin-top: 26px; }
+h2 small { font-weight: normal; color: #666; font-size: 13px; }
+.key { background: #f3f3f3; border-left: 4px solid #222; padding: 6px 10px; margin: 8px 0; }
+.trap { background: #fff4f4; border-left: 4px solid #b00; padding: 6px 10px; margin: 8px 0; }
+.ex { background: #f4f8ff; border-left: 4px solid #2457a6; padding: 6px 10px; margin: 8px 0; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 13.5px; }
+ul { margin: 4px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+table { border-collapse: collapse; margin: 6px 0; font-size: 14px; }
+td, th { border: 1px solid #aaa; padding: 3px 7px; text-align: left; }
+th { background: #eee; }
+.plan td { font-size: 13.5px; }
+</style>
+</head>
+<body>
+
+<h1>CS743 Deep Learning: 1-Hour Revision</h1>
+<p class="sub">Read this top to bottom. Each section takes about 5 minutes. Keep the A4 formula sheet beside you; this page explains <i>why</i> the formulas work and how exam questions are set.</p>
+
+<table class="plan"><tr><th>Min</th><th>Section</th></tr>
+<tr><td>0–5</td><td>1. Tensors and shapes</td></tr>
+<tr><td>5–12</td><td>2. Neurons, XOR, why we need nonlinearity</td></tr>
+<tr><td>12–18</td><td>3. Activations and losses</td></tr>
+<tr><td>18–30</td><td>4. Backprop: the exam's favourite question</td></tr>
+<tr><td>30–35</td><td>5. Optimisers and training tricks</td></tr>
+<tr><td>35–45</td><td>6. CNNs, architectures, CBAM/SE</td></tr>
+<tr><td>45–55</td><td>7. RNNs, attention, Transformers, LLMs</td></tr>
+<tr><td>55–60</td><td>8. GNNs, RAG/agents, metrics (one-liners)</td></tr></table>
+
+<h2>1. Tensors and shapes <small>(5 min)</small></h2>
+<ul>
+<li><b>Order</b> = number of axes. A 1000×1000 matrix is order 2 (not order 10⁶). <b>Shape</b> = size of each axis. Number of entries = product of the shape.</li>
+<li>Image H×W×C, batch B×H×W×C, text batch B×T×d. PyTorch uses NCHW and TensorFlow uses NHWC.</li>
+<li>Math indexing starts at 1, code at 0: math X<sub>2,4,1</sub> is code <code>X[1,3,0]</code>.</li>
+<li><b>Outer product</b> uv<sup>⊤</sup>: m×n matrix of rank ≤ 1. <b>Hadamard</b> ⊙: elementwise, needs the same shape (used for gates, masks, dropout). <b>Kronecker</b> A⊗B: shape (mp)×(nq), each a<sub>ij</sub> replaced by a<sub>ij</sub>B.</li>
+<li><b>Einstein notation:</b> an index repeated in a term is summed; an index that appears once is free and survives into the output. For example, C<sub>ik</sub> = A<sub>ij</sub>B<sub>jk</sub> sums over j.</li>
+</ul>
+<div class="key">Habit that earns marks: write the shape next to every quantity. If W is m×d and x is d, then Wx has m entries. A gradient always has the same shape as its parameter.</div>
+<p><b>Geometry, quickly:</b> ⟨x,y⟩ = ‖x‖‖y‖cosθ. Cosine similarity ignores length. Projection onto u is (x·u / u·u)u. An eigenvector satisfies Av = λv, so repeating A gives λ<sup>t</sup>: |λ|&gt;1 explodes and |λ|&lt;1 vanishes. This is the root of the vanishing/exploding-gradient problem. In the SVD A = UΣV<sup>⊤</sup>, keeping the top-k singular values gives the best rank-k approximation (the idea behind LoRA).</p>
+<p><b>Groups (syllabus Unit 0):</b> C<sub>n</sub> has n rotations, D<sub>n</sub> has 2n elements (n rotations and n reflections), S<sub>n</sub> has n! permutations. <b>Invariant</b> means f(gx) = f(x): the output stays the same. <b>Equivariant</b> means f(gx) = g·f(x): the output moves with the input.</p>
+
+<h2>2. Neurons, XOR, and why nonlinearity matters <small>(7 min)</small></h2>
+<p>A neuron computes z = w<sup>⊤</sup>x + b and then y = σ(z). The boundary w<sup>⊤</sup>x + b = 0 is a line (a hyperplane in higher dimensions). <b>w is perpendicular to the boundary</b>, and b shifts it away from the origin.</p>
+<ul><li>AND: step(x₁+x₂−1.5). OR: step(x₁+x₂−0.5).</li></ul>
+<div class="ex"><b>Proof that one neuron cannot do XOR</b> (a guaranteed exam question):<br>
+(0,0)→0 gives b ≤ 0. (1,0)→1 gives w₁+b &gt; 0. (0,1)→1 gives w₂+b &gt; 0. (1,1)→0 gives w₁+w₂+b ≤ 0.<br>
+Adding the middle two: w₁+w₂+2b &gt; 0, so w₁+w₂+b &gt; −b ≥ 0. This contradicts the last inequality. ∎</div>
+<div class="ex"><b>Stacking linear layers does not help:</b> W₂(W₁x+b₁)+b₂ = (W₂W₁)x + (W₂b₁+b₂) = Ax + c, which is still one affine map, so it is still one hyperplane and still cannot do XOR.<br>
+<b>Fix with ReLU:</b> h₁ = ReLU(x₁+x₂) and h₂ = ReLU(x₁+x₂−1), then y = 1{h₁−2h₂ &gt; 0}. The inputs map as (0,0)→(0,0)→0, (1,0)→(1,0)→1, and (1,1)→(2,1)→0. The hidden layer creates new features in which the classes become separable.</div>
+<ul>
+<li>Parameter count for 2→3→1: (2·3+3) + (3·1+1) = 13.</li>
+<li>ReLU builds piecewise-linear functions: |x| = ReLU(x)+ReLU(−x).</li>
+<li><b>Universal approximation:</b> one wide hidden layer with a non-polynomial activation can approximate any continuous function on a compact set. It does <b>not</b> say the network is small, that training will find it, or that it will generalise.</li>
+</ul>
+
+<h2>3. Activations and losses <small>(6 min)</small></h2>
+<table><tr><th>Activation</th><th>Range</th><th>Derivative</th><th>Note</th></tr>
+<tr><td>sigmoid σ</td><td>(0,1)</td><td>σ(1−σ) ≤ 0.25</td><td>saturates, gradients vanish</td></tr>
+<tr><td>tanh</td><td>(−1,1)</td><td>1−tanh²</td><td>zero-centred; tanh(x) = 2σ(2x)−1</td></tr>
+<tr><td>ReLU</td><td>[0,∞)</td><td>1 if z&gt;0, else 0</td><td>can produce dead units</td></tr>
+<tr><td>Leaky ReLU</td><td>ℝ</td><td>1 or α</td><td>keeps a small negative slope</td></tr>
+<tr><td>GELU</td><td>≈[−0.17,∞)</td><td>smooth</td><td>x·Φ(x), used in Transformers</td></tr></table>
+<p><b>Softmax</b> p<sub>i</sub> = e<sup>z<sub>i</sub></sup>/Σe<sup>z<sub>j</sub></sup>. It is <b>shift-invariant</b>: adding c to every logit multiplies the top and bottom by e<sup>c</sup>, which cancels. Only differences between logits matter, since p<sub>i</sub>/p<sub>j</sub> = e<sup>z<sub>i</sub>−z<sub>j</sub></sup>.</p>
+<table><tr><th>Task</th><th>Output layer</th><th>Loss</th></tr>
+<tr><td>Regression</td><td>linear</td><td>MSE (from Gaussian noise)</td></tr>
+<tr><td>Binary</td><td>sigmoid</td><td>BCE = −[y ln p + (1−y) ln(1−p)]</td></tr>
+<tr><td>Exactly one of K classes</td><td>softmax</td><td>CE = −ln p<sub>true</sub></td></tr>
+<tr><td>Several labels at once</td><td>K separate sigmoids</td><td>sum of BCEs</td></tr></table>
+<div class="trap">Why softmax is wrong for multi-label problems: it forces the probabilities to sum to 1, so labels compete with each other. A car and a pedestrian that are both present cannot both get p ≈ 1.<br>
+Every loss here is a negative log-likelihood: Gaussian gives MSE, Bernoulli gives BCE, and categorical gives CE.</div>
+
+<h2>4. Backpropagation <small>(12 min, the most important section)</small></h2>
+<p>Every midterm and quiz has had a question like this: <b>forward pass, then gradients, then one gradient-descent step.</b> The method is always the same.</p>
+<div class="key">
+<b>Step 1 (forward):</b> compute and box z, h, s (or ŷ), p and L.<br>
+<b>Step 2:</b> start at the output.
+<ul><li>sigmoid + BCE, or softmax + CE: <b>∂L/∂s = p − y</b></li>
+<li>linear output with L = ½(ŷ−y)²: ∂L/∂ŷ = ŷ − y (with L = (ŷ−y)² it is 2(ŷ−y))</li></ul>
+<b>Step 3 (output layer):</b> ∂L/∂v = δ·h and ∂L/∂c = δ. In matrix form, ∇W₂ = δ₂h<sup>⊤</sup>.<br>
+<b>Step 4 (go back through the weight):</b> ∂L/∂h = v·δ, or W₂<sup>⊤</sup>δ₂ in matrix form.<br>
+<b>Step 5 (go back through ReLU):</b> δ₁ = ∂L/∂h ⊙ ReLU′(z), where ReLU′ is 1 if z&gt;0 and 0 otherwise.<br>
+<b>Step 6 (first layer):</b> ∇W₁ = δ₁x<sup>⊤</sup> (an outer product) and ∇b₁ = δ₁.<br>
+<b>Step 7 (update):</b> θ<sub>new</sub> = θ − η·grad. A negative gradient makes the parameter go up.
+</div>
+<p><b>Rule:</b> each weight's gradient = (error arriving at the neuron it feeds) × (the input on that weight). Along one path the derivatives <b>multiply</b>; where several paths meet they <b>add</b>.</p>
+<div class="ex"><b>Worked example (Quiz 1):</b> x=(1,2), w=(1,−1), b=2, v=2, c=−2, y=1.<br>
+Forward: z = 1−2+2 = 1, h = ReLU(1) = 1, s = 2·1−2 = 0, p = σ(0) = 0.5, L = −ln 0.5 = 0.693.<br>
+Backward: ∂L/∂s = p−y = −0.5. ∂L/∂v = −0.5·h = −0.5. ∂L/∂c = −0.5. ∂L/∂h = −0.5·v = −1. Since z &gt; 0, ∂L/∂z = −1. ∇w = −1·x = (−1,−2) and ∂L/∂b = −1.<br>
+Update with η=0.1: w = (1.1, −0.8), b = 2.1, v = 2.05, c = −1.95.</div>
+<div class="trap">If z ≤ 0, ReLU′ = 0, so every gradient feeding that neuron is 0. Remember to multiply the hidden-layer error by ReLU′. Also check whether the loss has the ½ in front.</div>
+<p><b>Why sigmoid + BCE gives p − y:</b> ∂L/∂p = −y/p + (1−y)/(1−p), and multiplying by σ′ = p(1−p) leaves p − y.</p>
+
+<h2>5. Optimisers and training <small>(5 min)</small></h2>
+<ul>
+<li><b>SGD:</b> θ ← θ − ηg. <b>Mini-batch</b> SGD averages g over B samples.</li>
+<li><b>Momentum:</b> v ← βv + g, then θ ← θ − ηv. It smooths out oscillation.</li>
+<li><b>RMSProp:</b> s ← ρs + (1−ρ)g², then θ ← θ − ηg/√s. Each parameter gets its own step size.</li>
+<li><b>Adam</b> combines both, with bias correction: m̂ = m/(1−β₁<sup>t</sup>) and v̂ = v/(1−β₂<sup>t</sup>), then θ ← θ − η·m̂/(√v̂+ε). <b>AdamW</b> applies weight decay separately (decoupled).</li>
+<li>LR schedules: step, cosine, warm-up. <b>Gradient clipping:</b> if ‖g‖ &gt; τ, rescale g to τ·g/‖g‖. This handles exploding gradients.</li>
+<li><b>Vanishing/exploding gradients</b> come from multiplying many Jacobians together. Fixes: ReLU, He initialisation (Var = 2/n<sub>in</sub>), Xavier for tanh, BatchNorm/LayerNorm, residual connections.</li>
+<li><b>BatchNorm</b> normalises over the batch, then applies γx̂+β. <b>LayerNorm</b> normalises over the features of each sample, which is why Transformers use it. <b>Dropout</b> zeroes units at random during training and is switched off at test time.</li>
+<li><b>Bias–variance:</b> high training error means underfitting; low training error with high validation error means overfitting. The validation set is for tuning and early stopping; use the test set only once.</li>
+</ul>
+
+<h2>6. CNNs <small>(10 min)</small></h2>
+<div class="key"><b>Output size</b> = ⌊(H + 2P − K)/S⌋ + 1. &nbsp; <b>Parameters</b> = C<sub>out</sub>·(C<sub>in</sub>·K·K + 1). &nbsp; <b>Output shape</b> = C<sub>out</sub>×H<sub>out</sub>×W<sub>out</sub>.<br>
+"Same" padding (stride 1): P = (K−1)/2. A filter always has depth C<sub>in</sub>, and each filter produces one feature map.</div>
+<ul>
+<li>Deep-learning "convolution" is really <b>cross-correlation</b>: slide the kernel without flipping it, multiply entrywise with the patch and sum. True convolution flips the kernel 180° first.</li>
+<li><b>Local connectivity + weight sharing</b> mean far fewer parameters than a fully connected layer and give <b>translation equivariance</b>: shift the input and the feature map shifts the same way.</li>
+<li>Equivariance breaks at the borders (padding zeros) and with stride/pooling, because of aliasing. Pooling or global average pooling then turns equivariance into (approximate) <b>invariance</b>.</li>
+<li>Receptive field: stacked 3×3 layers see 3, 5, 7… pixels. Dilation r gives an effective kernel size K + (K−1)(r−1).</li>
+<li>Max pooling sends the gradient only to the max position; average pooling splits it equally.</li>
+</ul>
+<table><tr><th>Architecture</th><th>Main idea to remember</th></tr>
+<tr><td>LeNet-5</td><td>32→28→14→10→5, conv plus subsampling, about 60K parameters</td></tr>
+<tr><td>AlexNet</td><td>ReLU, GPUs, dropout, data augmentation; 227 → 55×55×96</td></tr>
+<tr><td>VGG</td><td>only 3×3 kernels: two 3×3 have the receptive field of one 5×5 with fewer parameters and an extra ReLU; huge fully connected head (~138M)</td></tr>
+<tr><td>ResNet</td><td>y = x + F(x), so the gradient is 1 + F′ and the identity path lets it flow. Fixes the degradation problem; a 1×1 conv projects the shortcut when shapes change</td></tr>
+<tr><td>MobileNet</td><td>depthwise (K²M) + pointwise (MN) instead of K²MN, about 8× fewer parameters for 3×3</td></tr></table>
+<div class="ex"><b>CBAM</b> (Quiz 2): first <b>channel attention</b> M<sub>c</sub> = σ(MLP(avg-pool) + MLP(max-pool)), shape C×1×1, giving F′ = M<sub>c</sub>⊙F. Then <b>spatial attention</b> M<sub>s</sub> = σ(7×7 conv on [channel-avg; channel-max]), shape 1×H×W, giving F″ = M<sub>s</sub>⊙F′.<br>
+Swapping columns leaves M<sub>c</sub> unchanged (pooling ignores position) but changes the spatial part (off-centre kernel taps and zero padding).<br>
+Channel→spatial is not the same as spatial→channel: each map is recomputed from a different input, so the fact that ⊙ is commutative does not matter. The paper found channel-first better <i>experimentally</i>; it is not a theorem.<br>
+<b>SE block:</b> global average pool, then FC→ReLU→FC→sigmoid, then scale each channel. <b>BAM:</b> F⊙(1 + σ(m<sub>c</sub>+m<sub>s</sub>)), with the two branches in parallel.</div>
+<p><b>Metrics:</b> Precision = TP/(TP+FP), Recall = TP/(TP+FN), F1 = 2PR/(P+R), IoU = overlap/union, mAP = mean over classes of the area under the precision–recall curve. <b>Grad-CAM</b> averages the gradients over each feature map to get a weight, then takes ReLU of the weighted sum of maps. It is coarse and post-hoc, so it is not necessarily faithful to what the model uses.</p>
+
+<h2>7. RNNs, attention, Transformers, LLMs <small>(10 min)</small></h2>
+<ul>
+<li><b>RNN:</b> h<sub>t</sub> = φ(W<sub>x</sub>x<sub>t</sub> + W<sub>h</sub>h<sub>t−1</sub> + b), with the same weights at every step. Backpropagation through time multiplies W<sub>h</sub> repeatedly, so gradients vanish or explode (0.5⁶ ≈ 0.016). It is also slow because the steps run one after another.</li>
+<li><b>LSTM:</b> c<sub>t</sub> = f⊙c<sub>t−1</sub> + i⊙c̃ and h<sub>t</sub> = o⊙tanh(c<sub>t</sub>). The additive cell path carries gradients. <b>GRU:</b> h<sub>t</sub> = (1−z)h<sub>t−1</sub> + z·h̃, with update and reset gates. A bidirectional RNN reads the sequence both ways.</li>
+<li>Seq2seq squeezes the whole input into one vector, which is a bottleneck. <b>Attention</b> fixes this by taking a weighted average of all the encoder states.</li>
+</ul>
+<div class="key"><b>Attention(Q,K,V) = softmax(QK<sup>⊤</sup>/√d<sub>k</sub>)·V</b>, with Q = XW<sup>Q</sup>, K = XW<sup>K</sup>, V = XW<sup>V</sup>.<br>
+Shapes: X is T×d; Q, K and V are T×d<sub>k</sub>; the score matrix is T×T; the output is T×d<sub>v</sub>. <b>Each row of the attention matrix sums to 1; the columns need not.</b><br>
+The query asks what it is looking for, the key says what each token offers, and the value is the content that gets mixed. Dividing by √d<sub>k</sub> keeps the scores from growing with dimension and saturating the softmax.<br>
+Additive attention: vᵀtanh(W<sub>q</sub>q + W<sub>k</sub>k), which has extra parameters and is nonlinear. Multiplicative attention: qᵀWk or qᵀk, which is a fast matrix multiply.</div>
+<div class="ex"><b>Worked example:</b> scores [[1,0],[0,0]] and values (2,4). Row softmax gives [[0.731, 0.269],[0.5, 0.5]], so the outputs are 0.731·2 + 0.269·4 = 2.538 and 3.</div>
+<ul>
+<li><b>Multi-head attention:</b> h heads with d<sub>k</sub> = d/h, concatenated and multiplied by W<sup>O</sup>. It has 4d² parameters. Cost is O(T²d).</li>
+<li>Without positional encodings, self-attention is <b>permutation-equivariant</b>, so word order is lost. Add sinusoidal encodings (PE(p,2i) = sin(p/10000<sup>2i/d</sup>)) or learned ones.</li>
+<li><b>Encoder block:</b> LN(X + MHA(X)), then LN(Y + FFN(Y)). The FFN is d→4d→d applied to each token separately. <b>Decoder:</b> masked (causal) self-attention, then cross-attention (Q from the decoder, K and V from the encoder), then FFN.</li>
+<li><b>BERT</b> is encoder-only, bidirectional, trained with masked-token prediction. <b>GPT</b> is decoder-only, causal, trained with next-token prediction. <b>T5</b> is encoder–decoder.</li>
+<li><b>ViT:</b> split the image into P×P patches, giving N = HW/P² tokens (224/16 → 196), plus a CLS token and positional encodings. It has a weaker built-in bias than a CNN, so it needs more data.</li>
+<li><b>Decoding:</b> greedy, beam search (keep the top k sequences), temperature (divide logits by τ: low τ is sharper, high τ is flatter), top-k, top-p (smallest set whose probability reaches p).</li>
+<li><b>Adaptation:</b> SFT/instruction tuning; <b>LoRA</b> W = W₀ + BA with rank r, which trains r(d+k) parameters instead of dk; quantisation (fp32→int8 is 4× smaller). <b>RLHF</b> = SFT, then a reward model, then PPO with a KL penalty. <b>DPO</b> trains directly on preference pairs with no reward model.</li>
+</ul>
+
+<h2>8. GNNs, RAG/agents, NLP metrics <small>(5 min)</small></h2>
+<ul>
+<li><b>GNN:</b> each node aggregates messages from its neighbours (sum/mean/max, which do not depend on order), so the network is permutation-equivariant at node level and invariant at graph level.</li>
+<li><b>GCN:</b> H′ = σ(D̃<sup>−½</sup>ÃD̃<sup>−½</sup>HW) with Ã = A + I. <b>GraphSAGE:</b> concatenate the node with an aggregate of sampled neighbours (works on unseen nodes). <b>GAT:</b> learned attention weights over neighbours.</li>
+<li><b>Oversmoothing:</b> with too many layers, all nodes end up with the same features. Use 2–3 layers or residual connections. Tasks can be node-level (citation graphs), edge-level (link prediction) or graph-level (molecules).</li>
+<li><b>RAG:</b> chunk documents, embed them with a bi-encoder (fast, precomputed), search a vector index, rerank with a cross-encoder (accurate, slow), then generate with citations.</li>
+<li><b>Agents:</b> a ReAct loop of Thought → Action (tool call) → Observation, with memory and planning. Risks: prompt injection, loops, hallucinated tool calls. Mitigations: human oversight, access control, audit logs.</li>
+<li><b>Metrics:</b> BLEU (n-gram precision with a brevity penalty, for translation), ROUGE (recall, for summaries), BERTScore (embedding similarity), <b>perplexity</b> = exp(average cross-entropy), lower is better. For retrieval: Recall@k and MRR.</li>
+</ul>
+
+<div class="trap"><b>Last-minute checklist:</b> write shapes everywhere • check ½MSE vs MSE • use ln • include ReLU′ = 0 when z ≤ 0 • gradient-descent step is θ − η·grad • conv kernels are not flipped unless the question says so • back every True/False answer with a formula or counterexample • equivariant ≠ invariant.</div>
+
+</body>
+</html>
