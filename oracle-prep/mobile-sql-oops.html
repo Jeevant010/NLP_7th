@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SQL + OOPs &amp; LLD — Mobile Hinglish Guide</title>
+<style>
+:root{
+  --bg:#ffffff;--soft:#f4f4f1;--card:#ffffff;--ink:#141413;--mute:#5c5b56;
+  --line:#dcdcd6;--code:#f1f1ec;--yel:#ffe600;--acc:#111111;--ok:#15803d;--okbg:#dcfce7;
+}
+:root[data-theme="dark"]{
+  --bg:#161615;--soft:#20201e;--card:#1c1c1a;--ink:#f0efe9;--mute:#a8a7a0;
+  --line:#333330;--code:#111110;--yel:#ffe600;--acc:#f0efe9;--ok:#4ade80;--okbg:#14532d;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:64px;
+}
+.topbar{
+  position:sticky;top:0;z-index:20;background:var(--bg);
+  border-bottom:1px solid var(--line);padding:10px 12px 8px;
+}
+.toprow{display:flex;align-items:center;gap:8px;justify-content:space-between;max-width:900px;margin:0 auto}
+.brand{font-weight:800;font-size:16px;letter-spacing:-.02em}
+.topbtns{display:flex;gap:6px;align-items:center}
+.btn{
+  min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+}
+.btn.active,.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{
+  display:flex;gap:6px;overflow-x:auto;padding-top:8px;max-width:900px;margin:0 auto;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none;min-height:40px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--soft);color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;
+}
+.tab[aria-selected="true"]{background:var(--yel);color:#111;border-color:#111}
+.wrap{max-width:900px;margin:0 auto;padding:14px 12px}
+.hero{
+  background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;
+}
+.hero h1{margin:0 0 6px;font-size:clamp(22px,5.5vw,32px);line-height:1.18}
+.hero p{margin:6px 0;color:var(--mute);font-size:15px}
+.meter{display:flex;align-items:center;gap:10px;margin-top:10px}
+.bar{flex:1;height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--yel);border-right:2px solid #111;transition:width .3s}
+.meter b{font-size:14px;white-space:nowrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.search{
+  flex:1 1 200px;min-height:44px;padding:8px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15.5px;
+}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.secTitle{font-size:20px;font-weight:800;margin:18px 0 8px;letter-spacing:-.01em}
+.subnote{font-size:14px;color:var(--mute);margin:0 0 10px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin:10px 0;
+}
+.card h3{margin:0 0 6px;font-size:17px}
+.callout{
+  border-left:4px solid var(--yel);background:var(--soft);
+  padding:10px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px;
+}
+details.item{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  margin:10px 0;overflow:hidden;
+}
+details.item>summary{
+  padding:13px 14px;cursor:pointer;list-style:none;display:flex;
+  gap:8px;align-items:flex-start;font-weight:700;font-size:15.5px;line-height:1.35;
+}
+details.item>summary::-webkit-details-marker{display:none}
+details.item>summary::before{content:"+";font-weight:800;flex:none;width:14px;color:var(--mute)}
+details.item[open]>summary::before{content:"−";color:var(--ink)}
+.sumtxt{flex:1}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.badge{
+  display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;
+  border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);
+}
+.badge.pdf{background:var(--yel);color:#111;border-color:#111}
+.badge.done{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.body p{margin:10px 0 6px;font-size:15.5px}
+.body ul,.body ol{margin:6px 0;padding-left:1.25em;font-size:15px}
+.body li{margin:5px 0}
+.why{background:var(--soft);border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14.5px}
+.trap{border-left:3px solid #f59e0b;background:var(--soft);padding:8px 11px;border-radius:0 8px 8px 0;margin:8px 0;font-size:14.5px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+.codebox{position:relative;margin:10px 0}
+pre{
+  margin:0;background:var(--code);border:1px solid var(--line);border-radius:10px;
+  padding:12px;padding-top:34px;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;
+}
+pre code{background:none;padding:0;font-size:inherit}
+.copybtn{
+  position:absolute;top:6px;right:6px;min-height:26px;padding:2px 9px;font-size:12px;
+  border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);cursor:pointer;
+}
+.donebtn{
+  margin-top:8px;min-height:40px;width:100%;border-radius:10px;border:1px solid var(--ink);
+  background:var(--bg);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;
+}
+.donebtn.isdone{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.tblwrap{overflow-x:auto;margin:8px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700}
+tr:last-child td{border-bottom:none}
+.hidden{display:none!important}
+.outbox{font:13px/1.45 ui-monospace,monospace;background:var(--soft);padding:8px 10px;border-radius:8px;margin:6px 0;white-space:pre-wrap}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="toprow">
+    <div class="brand">Oracle Mobile Guide · SQL + OOPs</div>
+    <div class="topbtns">
+      <button class="btn" id="expandBtn" type="button">Expand All</button>
+      <button class="btn" id="themeBtn" type="button">Dark</button>
+    </div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="sql" aria-selected="true">SQL (0→50)</button>
+    <button class="tab" role="tab" data-tab="oops" aria-selected="false">OOPs (0→Adv)</button>
+    <button class="tab" role="tab" data-tab="lld" aria-selected="false">LLD Code</button>
+    <button class="tab" role="tab" data-tab="cheat" aria-selected="false">5-Min Cheat</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Bilkul Asaan Hinglish — Mobile Study Guide</h1>
+    <p>Phone se padhne ke liye single-file offline guide: koi mushkil word nahi, har concept ka "kyun use karte hain" + sample data + poora code jisse tum khud likh sako.</p>
+    <div class="meter">
+      <div class="bar"><i id="pbar"></i></div>
+      <b id="ptext">0 done</b>
+    </div>
+  </div>
+
+  <!-- TAB 1: SQL -->
+  <section id="panel-sql">
+    <div class="card">
+      <h3>Pehle Yeh 4 Tables Aur 5 Basic Rules Samajh Lo (5 Min)</h3>
+      <p>Saare 50 SQL questions inhi tables pe chalte hain — dimaag mein picture rakho:</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Table</th><th>Columns</th></tr></thead>
+        <tbody>
+          <tr><td><code>Department</code></td><td><code>dept_id, dept_name, location</code></td></tr>
+          <tr><td><code>Employee</code></td><td><code>emp_id, name, salary, dept_id, manager_id, hire_date, email</code></td></tr>
+          <tr><td><code>Customer</code></td><td><code>cust_id, name, city</code></td></tr>
+          <tr><td><code>Orders</code></td><td><code>order_id, cust_id, amount, order_date</code></td></tr>
+          <tr><td><code>Logs</code></td><td><code>id, num</code> (consecutive numbers ke liye)</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout">
+        <b>Rule 1 — SQL Kis Order Mein Chalta Hai?</b><br>
+        Hum likhte <code>SELECT</code> pehle hain, par DB chalata aise hai:<br>
+        <code>1. FROM/JOIN</code> → <code>2. WHERE</code> → <code>3. GROUP BY</code> → <code>4. HAVING</code> → <code>5. SELECT (+ Window)</code> → <code>6. DISTINCT</code> → <code>7. ORDER BY</code> → <code>8. FETCH/LIMIT</code>.<br>
+        <b>Matlab:</b> <code>SELECT</code> mein banaya nickname (alias) ya <code>DENSE_RANK()</code> kabhi <code>WHERE</code> mein mat likhna — error aayega! Bahar CTE/subquery mein filter karo.
+      </div>
+      <ul>
+        <li><b>Rule 2 (WHERE vs HAVING):</b> <code>WHERE</code> group banne se <b>pehle</b> ek-ek row check karta hai. <code>HAVING</code> <code>GROUP BY</code> ke <b>baad</b> poore group ko check karta hai (<code>HAVING COUNT(*) &gt; 5</code>).</li>
+        <li><b>Rule 3 (NULL ke 3 Traps):</b> (a) <code>NULL = NULL</code> galat hota hai — <code>IS NULL</code> likho. (b) <code>COUNT(*)</code> saari rows ginta hai, <code>COUNT(col)</code> NULL chhod deta hai. (c) <code>NOT IN (..., NULL)</code> hamesha <b>0 rows</b> deta hai — isliye hamesha <code>NOT EXISTS</code> use karo!</li>
+        <li><b>Rule 4 (JOINs):</b> <code>INNER</code> = sirf match. <code>LEFT</code> = left ki saari rows + match (nahi mila toh NULL). <code>SELF JOIN</code> = ek hi table ko <code>e</code> aur <code>m</code> naam deke jodna.</li>
+        <li><b>Rule 5 (Window Functions on 300, 200, 200, 100):</b> <code>ROW_NUMBER()</code> = 1,2,3,4 · <code>RANK()</code> = 1,2,2,4 (gap!) · <code>DENSE_RANK()</code> = 1,2,2,3 (no gap — Nth highest mein hamesha yahi!).</li>
+      </ul>
+    </div>
+
+    <div class="tools">
+      <input type="search" class="search" id="sqlSearch" placeholder="Search SQL (e.g. join, rank, manager, null)..." aria-label="Search SQL">
+      <button class="btn" id="sqlPdfBtn" type="button" aria-pressed="false">PDF Exact Only</button>
+    </div>
+    <div class="chips" id="sqlChips"></div>
+    <div id="sqlList"></div>
+  </section>
+
+  <!-- TAB 2: OOPS -->
+  <section id="panel-oops" class="hidden">
+    <div class="card">
+      <h3>OOPs Ka Matlab Kya Hai? (1-Line Picture)</h3>
+      <p>Real life ki cheezon (Student, BankAccount, Car, Shape) ko code mein <b>Data + Uspe Kaam Karne Wale Functions</b> ke ek packet (Class) mein rakhna — taaki code safe, reusable, aur badalne mein asaan rahe.</p>
+      <div class="callout">
+        <b>4 Pillars Yaad Rakhne Ka Trick (E-A-I-P):</b><br>
+        1. <b>Encapsulation:</b> Data chhipao (<code>private</code>) aur check karke access do.<br>
+        2. <b>Abstraction:</b> Andar ka jhanjhat chhipao, sirf button dikhao (<code>= 0</code> pure virtual).<br>
+        3. <b>Inheritance:</b> Parent ke features Child ko do (<code>IS-A</code>).<br>
+        4. <b>Polymorphism:</b> Ek hi call, alag-alag object ke hisaab se alag kaam (<code>virtual</code> + <code>vtable</code>).
+      </div>
+    </div>
+    <div class="tools">
+      <input type="search" class="search" id="oopSearch" placeholder="Search OOPs (e.g. virtual, friend, diamond, copy)..." aria-label="Search OOPs">
+      <button class="btn" id="oopPdfBtn" type="button" aria-pressed="false">PDF Exact Only</button>
+    </div>
+    <div class="chips" id="oopChips"></div>
+    <div id="oopList"></div>
+  </section>
+
+  <!-- TAB 3: LLD -->
+  <section id="panel-lld" class="hidden">
+    <div class="card">
+      <h3>System Design / LLD Ka Structure Banane Ka 4-Layer Formula</h3>
+      <p>Interviewer bole <i>"Design Chess / Elevator / Parking Lot / Ride App"</i> — toh kabhi saara code ek jagah mat daalna. Har design inhi <b>4 chhote parts</b> mein tod ke banao:</p>
+      <div class="outbox">1. Models (Data)        -> enum / struct (Color, Pos, Vehicle, Ticket)
+2. Strategy (Interface) -> Badalne wala rule (Piece::canMove, PricingStrategy, DispatchStrategy)
+3. Manager (HAS-A)      -> Composition container (Board, ParkingLot, ElevatorController)
+4. Safety + Patterns    -> Singleton + Factory + Observer + std::mutex (concurrent calls!)</div>
+      <div class="trap"><b>Interview Rule:</b> Code likhne se pehle 2 min poochho: kitne floors/lifts? kya rule future mein badal sakta hai? multi-threading chahiye? Phir pehle base interfaces likho!</div>
+    </div>
+    <div id="lldList"></div>
+  </section>
+
+  <!-- TAB 4: 5-MIN CHEAT -->
+  <section id="panel-cheat" class="hidden">
+    <div class="card">
+      <h3>Interview Room Ke Bahar 5-Min Final Revision</h3>
+      <p>Agar andar bulane mein sirf 5 minute bache hain, toh bas itna revise karo:</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Topic</th><th>Pakka Yaad Rakhne Wali Baat</th></tr></thead>
+        <tbody>
+          <tr><td><b>PDF SQL #47/#48</b></td><td><code>Manager_Table</code> wale query mein pehle poocho: <i>"Sir direct reports ya total hierarchy?"</i> Direct = <code>GROUP BY Manager_id</code> + <code>DENSE_RANK</code>. Total = Recursive CTE / <code>CONNECT BY</code>.</td></tr>
+          <tr><td><b>2nd Salary</b></td><td><code>SELECT MAX(salary) FROM Employee WHERE salary &lt; (SELECT MAX(salary) FROM Employee);</code> (1 row / same salaries pe NULL deta hai!).</td></tr>
+          <tr><td><b>NULL Traps</b></td><td><code>NOT IN</code> mein NULL aaye toh 0 rows — hamesha <code>NOT EXISTS</code> likho. <code>LEFT JOIN</code> count mein <code>COUNT(e.emp_id)</code> likho, <code>COUNT(*)</code> nahi.</td></tr>
+          <tr><td><b>Virtual &amp; vtable</b></td><td>Har virtual class ki 1 <code>vtable</code>, har object mein 8-byte <code>vptr</code>. Base pointer pe <code>delete</code> ke liye <code>virtual ~Base()</code> MUST! Constructor virtual nahi hota.</td></tr>
+          <tr><td><b>Object Slicing</b></td><td><code>Base b = Derived();</code> se Derived kat jata hai — polymorphism sirf <b>pointer/reference</b> pe chalta hai.</td></tr>
+          <tr><td><b>Friend Rules</b></td><td>Private access deta hai (<code>operator&lt;&lt;</code>). Mutual nahi, Transitive nahi, Inherit nahi hota, aur <code>this</code> pointer nahi hota.</td></tr>
+          <tr><td><b>Diamond Fix</b></td><td><code>class B : virtual public A</code> aur <code>C : virtual public A</code> taaki <code>D</code> mein sirf 1 copy aaye.</td></tr>
+          <tr><td><b>Deep Copy</b></td><td>Copy constructor <code>const T&amp;</code> leta hai (value loge toh infinite recursion!). Raw pointer hai toh Rule of 3/5, warna <code>unique_ptr</code> (Rule of 0).</td></tr>
+          <tr><td><b>LLD Moves</b></td><td>SOLID bolo + <b>Composition over Inheritance</b> + <b>Strategy</b> interface + <code>std::mutex</code> / <code>synchronized</code> for thread safety.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3>Jab Interviewer Cross-Question / Grill Kare (Confidence Lines)</h3>
+      <ul>
+        <li><b>"Are you sure?"</b> → Calmly verify karo. Agar logic sahi hai toh smile se bolo: <i>"Yes sir, kyunki..."</i> Galti dikh jaye toh bolo: <i>"Good catch sir, is edge case mein yahan guard aayega."</i></li>
+        <li><b>Code likhne ka rule:</b> Guards pehle (`empty`, `n == 0`, `nullptr`), phir main logic, phir chhota dry-run.</li>
+        <li><b>SQL simple rakho:</b> Agar <code>GROUP BY</code> ya <code>DENSE_RANK()</code> se 5 line mein ho raha hai toh 3 nested subqueries mat likho.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem('mob_orcl:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('mob_orcl:'+k,JSON.stringify(v))}catch(e){}}
+};
+const doneSet=new Set(store.get('done',[]));
+
+/* Theme */
+const root=document.documentElement;
+const themeBtn=document.getElementById('themeBtn');
+function applyTheme(t){
+  if(t==='dark'){root.setAttribute('data-theme','dark');themeBtn.textContent='Light';}
+  else{root.removeAttribute('data-theme');themeBtn.textContent='Dark';}
+}
+applyTheme(store.get('theme','light'));
+themeBtn.addEventListener('click',()=>{
+  const nxt=root.getAttribute('data-theme')==='dark'?'light':'dark';
+  applyTheme(nxt);store.set('theme',nxt);
+});
+
+/* Tabs */
+const tabs=['sql','oops','lld','cheat'];
+let activeTab=store.get('tab','sql');
+function showTab(t){
+  activeTab=t;store.set('tab',t);
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  tabs.forEach(x=>document.getElementById('panel-'+x).classList.toggle('hidden',x!==t));
+}
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab');if(b)showTab(b.dataset.tab);
+});
+showTab(activeTab);
+
+/* Expand All / Collapse All */
+const expandBtn=document.getElementById('expandBtn');
+expandBtn.addEventListener('click',()=>{
+  const panel=document.getElementById('panel-'+activeTab);
+  const items=[...panel.querySelectorAll('details.item')];
+  if(!items.length)return;
+  const openAll=!items.every(d=>d.open);
+  items.forEach(d=>d.open=openAll);
+  expandBtn.textContent=openAll?'Collapse All':'Expand All';
+});
+
+/* SQL 50 QUESTIONS DATA */
+const SQL_ITEMS = [
+  // Level 1: Basics
+  {id:'s1',lv:'L1: Basics',q:'1. Dept 10 ke saare employees ka name aur salary nikalo',why:'Simple SELECT aur WHERE filter. String values single quotes mein hoti hain, numbers bina quotes ke.',code:`SELECT name, salary FROM Employee WHERE dept_id = 10;`},
+  {id:'s2',lv:'L1: Basics',q:'2. Unique dept_id list nikalo jinme employees hain',why:'DISTINCT duplicate values ko ek baar hi dikhata hai. IS NOT NULL lagana clean habit hai.',code:`SELECT DISTINCT dept_id FROM Employee WHERE dept_id IS NOT NULL;`},
+  {id:'s3',lv:'L1: Basics',q:'3. Salary descending, aur tie pe name ascending sort karo',why:'ORDER BY sabse aakhir mein chalta hai. Pehle salary badi se chhoti, barabar hone pe naam A se Z.',code:`SELECT emp_id, name, salary
+FROM Employee
+ORDER BY salary DESC, name ASC;`},
+  {id:'s4',lv:'L1: Basics',q:'4. 50,000 se 1,00,000 ke beech salary wale employees',why:'BETWEEN dono endpoints (50000 aur 100000) ko include karta hai.',code:`SELECT name, salary
+FROM Employee
+WHERE salary BETWEEN 50000 AND 100000;`},
+  {id:'s5',lv:'L1: Basics',q:'5. Dept 10, 20, ya 30 ke employees (multiple OR ke bina)',why:'IN list padhne mein clean hoti hai aur multiple OR se better hai.',code:`SELECT name, dept_id FROM Employee WHERE dept_id IN (10, 20, 30);`},
+  {id:'s6',lv:'L1: Basics',q:'6. Naam "A" se shuru ho aur kam se kam 4 letters ka ho',why:'LIKE mein % matlab 0 ya zyada letters, aur _ (underscore) matlab exact 1 letter. Yahan A + 3 underscores + %.',code:`SELECT name FROM Employee WHERE name LIKE 'A___%';`},
+  {id:'s7',lv:'L1: Basics',q:'7. Jinka email missing (NULL) hai woh employees',why:'NULL koi value nahi, khali jagah hai. Isliye = NULL kabhi kaam nahi karta — hamesha IS NULL likho.',trap:'email = NULL likhne par 0 rows milengi!',code:`SELECT emp_id, name FROM Employee WHERE email IS NULL;`},
+  {id:'s8',lv:'L1: Basics',q:'8. Salary + Bonus nikalo (agar bonus NULL ho toh 0 maano)',why:'Kisi bhi number mein NULL jodne pe poora result NULL ban jata hai! COALESCE pehla non-NULL value deta hai.',code:`SELECT name, salary + COALESCE(bonus, 0) AS total_pay
+FROM Employee;
+-- Oracle shortcut: salary + NVL(bonus, 0)`},
+  {id:'s9',lv:'L1: Basics',q:'9. Top 3 highest-paid employees (simple list)',why:'Oracle 12c+ mein FETCH FIRST 3 ROWS ONLY chalta hai (MySQL/Postgres mein LIMIT 3).',code:`SELECT name, salary
+FROM Employee
+ORDER BY salary DESC
+FETCH FIRST 3 ROWS ONLY;`},
+  {id:'s10',lv:'L1: Basics',q:'10. Naam uppercase mein aur hire hone ka year dikhao',why:'Scalar functions har row pe alag se lagte hain.',code:`SELECT UPPER(name) AS emp_name, EXTRACT(YEAR FROM hire_date) AS hire_year
+FROM Employee;`},
+
+  // Level 2: Group By & Having
+  {id:'s11',lv:'L2: Grouping',q:'11. Total employees, max, min aur average salary nikalo',why:'Aggregate functions poori table ko jod ke sirf 1 summary row dete hain.',code:`SELECT COUNT(*) AS total_emp, MAX(salary) AS max_sal,
+       MIN(salary) AS min_sal, ROUND(AVG(salary), 2) AS avg_sal
+FROM Employee;`},
+  {id:'s12',lv:'L2: Grouping',q:'12. Har department ka headcount aur total salary',why:'SELECT mein jo normal column (dept_id) hai, uska GROUP BY mein hona zaroori hai.',code:`SELECT dept_id, COUNT(*) AS emp_cnt, SUM(salary) AS total_sal
+FROM Employee
+GROUP BY dept_id;`},
+  {id:'s13',lv:'L2: Grouping',q:'13. Sirf woh departments jinme 5 se zyada employees hain',why:'Group ke sum/count pe condition lagani ho toh hamesha HAVING use hota hai.',trap:'WHERE COUNT(*) > 5 syntax error dega kyunki WHERE grouping se pehle chalta hai.',code:`SELECT dept_id, COUNT(*) AS headcount
+FROM Employee
+GROUP BY dept_id
+HAVING COUNT(*) > 5;`},
+  {id:'s14',lv:'L2: Grouping',q:'14. >= 60k salary wale gino, aur >= 2 aise log wale depts dikhao',why:'Pehle WHERE ne chhoti salaries hatai, phir GROUP BY bana, phir HAVING ne >= 2 wale depts rakhe.',code:`SELECT dept_id, COUNT(*) AS senior_cnt
+FROM Employee
+WHERE salary >= 60000
+GROUP BY dept_id
+HAVING COUNT(*) >= 2;`},
+  {id:'s15',lv:'L2: Grouping',q:'15. Duplicate emails aur unka count dhundho',why:'Email ke basis pe group banao aur jiska count > 1 ho woh duplicate hai.',code:`SELECT email, COUNT(*) AS times
+FROM Employee
+WHERE email IS NOT NULL
+GROUP BY email
+HAVING COUNT(*) > 1;`},
+  {id:'s16',lv:'L2: Grouping',q:'16. Salary ko Low / Mid / High label do (CASE WHEN)',why:'SQL ka if-else hai CASE WHEN ... THEN ... ELSE ... END.',code:`SELECT name, salary,
+       CASE
+         WHEN salary < 50000 THEN 'Low'
+         WHEN salary BETWEEN 50000 AND 100000 THEN 'Mid'
+         ELSE 'High'
+       END AS tier
+FROM Employee;`},
+  {id:'s17',lv:'L2: Grouping',q:'17. Pivot: Har dept mein Low, Mid, High kitne log hain (columns mein)',why:'SUM ke andar CASE lagane se rows columns mein convert ho jaate hain (conditional aggregation).',code:`SELECT dept_id,
+       SUM(CASE WHEN salary < 50000 THEN 1 ELSE 0 END) AS low_cnt,
+       SUM(CASE WHEN salary BETWEEN 50000 AND 100000 THEN 1 ELSE 0 END) AS mid_cnt,
+       SUM(CASE WHEN salary > 100000 THEN 1 ELSE 0 END) AS high_cnt
+FROM Employee
+GROUP BY dept_id;`},
+  {id:'s18',lv:'L2: Grouping',q:'18. Har city mein kitne unique buyers hain aur total spend',why:'Ek buyer ne 5 orders kiye hon toh COUNT(*) 5 dega, isliye COUNT(DISTINCT cust_id) lagao.',code:`SELECT c.city, COUNT(DISTINCT o.cust_id) AS buyers, SUM(o.amount) AS total_spend
+FROM Customer c
+JOIN Orders o ON o.cust_id = c.cust_id
+GROUP BY c.city;`},
+  {id:'s19',lv:'L2: Grouping',q:'19. Month-wise total revenue (Monthly Report)',why:'Date ko YYYY-MM text (ya Oracle TRUNC(date, \'MM\')) mein badal ke GROUP BY karo.',code:`SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, SUM(amount) AS revenue
+FROM Orders
+GROUP BY TO_CHAR(order_date, 'YYYY-MM')
+ORDER BY month;`},
+  {id:'s20',lv:'L2: Grouping',q:'20. Woh employees jinki salary kisi aur se match karti hai',why:'Pehle duplicate salaries GROUP BY se nikalo, phir unhi salaries wale employees dikhao.',code:`SELECT name, salary
+FROM Employee
+WHERE salary IN (
+  SELECT salary FROM Employee GROUP BY salary HAVING COUNT(*) > 1
+);`},
+
+  // Level 3: JOINs
+  {id:'s21',lv:'L3: JOINs',q:'21. Har employee ka naam aur uske department ka naam',why:'Dono tables dept_id pe match hoti hain -> INNER JOIN.',code:`SELECT e.name, d.dept_name
+FROM Employee e
+INNER JOIN Department d ON e.dept_id = d.dept_id;`},
+  {id:'s22',lv:'L3: JOINs',q:'22. Har department ka count — empty (0) departments samet!',why:'Department left pe rakho aur LEFT JOIN maaro. COUNT(e.emp_id) gino!',trap:'COUNT(*) empty dept ko 1 dikhayega kyunki LEFT JOIN 1 NULL row banata hai! COUNT(e.emp_id) sahi 0 dega.',code:`SELECT d.dept_name, COUNT(e.emp_id) AS headcount
+FROM Department d
+LEFT JOIN Employee e ON e.dept_id = d.dept_id
+GROUP BY d.dept_id, d.dept_name
+ORDER BY headcount DESC;`},
+  {id:'s23',lv:'L3: JOINs',q:'23. Har employee ke saamne uske Manager ka naam (CEO samet)',why:'Manager bhi Employee table mein hi hai -> Self LEFT JOIN. INNER JOIN karoge toh CEO (manager_id NULL) gayab ho jayega!',code:`SELECT e.name AS employee, m.name AS manager
+FROM Employee e
+LEFT JOIN Employee m ON e.manager_id = m.emp_id;`},
+  {id:'s24',lv:'L3: JOINs',q:'24. Apne Manager se zyada salary kamane wale employees',why:'Employee e ko Manager m se join karo aur e.salary > m.salary check karo.',code:`SELECT e.name AS employee, e.salary, m.name AS manager, m.salary AS mgr_sal
+FROM Employee e
+JOIN Employee m ON e.manager_id = m.emp_id
+WHERE e.salary > m.salary;`},
+  {id:'s25',lv:'L3: JOINs',q:'25. Surat ke customers ke orders ki details',why:'Customer aur Orders join karo, city filter lagao.',code:`SELECT c.name, o.order_id, o.amount, o.order_date
+FROM Customer c
+JOIN Orders o ON o.cust_id = c.cust_id
+WHERE c.city = 'Surat';`},
+  {id:'s26',lv:'L3: JOINs',q:'26. Anti-Join: Jin customers ne KABHI koi order nahi kiya',why:'LEFT JOIN karne par jin customers ka koi order nahi unka o.order_id NULL hoga!',code:`SELECT c.cust_id, c.name
+FROM Customer c
+LEFT JOIN Orders o ON o.cust_id = c.cust_id
+WHERE o.order_id IS NULL;`},
+  {id:'s27',lv:'L3: JOINs',q:'27. Woh departments jinme ek bhi employee nahi hai',why:'Same LEFT JOIN + IS NULL pattern.',code:`SELECT d.dept_id, d.dept_name
+FROM Department d
+LEFT JOIN Employee e ON e.dept_id = d.dept_id
+WHERE e.emp_id IS NULL;`},
+  {id:'s28',lv:'L3: JOINs',q:'28. Same department ke unique pairs of employees',why:'a.emp_id < b.emp_id lagane se (A,A) khud se pair aur (B,A) duplicate pair nahi banta!',code:`SELECT a.name AS emp1, b.name AS emp2, a.dept_id
+FROM Employee a
+JOIN Employee b ON a.dept_id = b.dept_id AND a.emp_id < b.emp_id;`},
+  {id:'s29',lv:'L3: JOINs',q:'29. CROSS JOIN: Har department ko har city se pair karo',why:'Har row dusri table ki har row se judti hai (M x N rows).',code:`SELECT d.dept_name, c.city
+FROM Department d
+CROSS JOIN (SELECT DISTINCT city FROM Customer) c;`},
+  {id:'s30',lv:'L3: JOINs',q:'30. Paper Quiz: A=(1,1,2) aur B=(1,1,3) ke JOIN pe kitni rows?',why:'Duplicates multiply hote hain! 1 dono mein 2-2 baar hai toh 2x2 = 4 rows sirf value 1 ki banengi.',code:`-- INNER JOIN = 4 rows (sirf 1s)
+-- LEFT JOIN  = 5 rows (4 + (2, NULL))
+-- FULL OUTER = 6 rows (4 + (2, NULL) + (NULL, 3))
+SELECT a.id AS a_id, b.id AS b_id
+FROM A a FULL OUTER JOIN B b ON a.id = b.id;`},
+
+  // Level 4: Subqueries & DML
+  {id:'s31',lv:'L4: Subqueries',pdf:1,q:'31. Second-Highest Salary nikalo (agar na ho toh NULL)',why:'PDF Round 3 Follow-up! Sabse badi salary se chhoti salaries ka MAX le lo. Agar table mein 1 row ya sab equal hon toh yeh automatically NULL deta hai!',code:`SELECT MAX(salary) AS second_highest
+FROM Employee
+WHERE salary < (SELECT MAX(salary) FROM Employee);`},
+  {id:'s32',lv:'L4: Subqueries',q:'32. Company average se zyada salary wale employees',why:'Inner query 1 number (company average) degi, outer usse compare karega.',code:`SELECT name, salary
+FROM Employee
+WHERE salary > (SELECT AVG(salary) FROM Employee);`},
+  {id:'s33',lv:'L4: Subqueries',q:'33. Har department ka highest-paid employee (names samet)',why:'(dept_id, MAX(salary)) pair match karo taaki ties bhi aa jayein.',code:`SELECT e.dept_id, e.name, e.salary
+FROM Employee e
+WHERE (e.dept_id, e.salary) IN (
+  SELECT dept_id, MAX(salary) FROM Employee GROUP BY dept_id
+);`},
+  {id:'s34',lv:'L4: Subqueries',q:'34. Apne department ki average se zyada kamane wale employees',why:'Correlated subquery: inner query har outer employee ke dept_id ke hisaab se chalti hai.',code:`SELECT e.name, e.dept_id, e.salary
+FROM Employee e
+WHERE e.salary > (
+  SELECT AVG(x.salary) FROM Employee x WHERE x.dept_id = e.dept_id
+);`},
+  {id:'s35',lv:'L4: Subqueries',q:'35. Departments jahan kam se kam 1 employee > 1L kamata hai (EXISTS)',why:'EXISTS pehla match milte hi TRUE deke ruk jata hai -> IN se fast ho sakta hai.',code:`SELECT d.dept_name
+FROM Department d
+WHERE EXISTS (
+  SELECT 1 FROM Employee e WHERE e.dept_id = d.dept_id AND e.salary > 100000
+);`},
+  {id:'s36',lv:'L4: Subqueries',pdf:1,q:'36. Non-Managers dhundho (jinka koi direct report nahi) — NULL Trap!',why:'Agar manager_id mein ek bhi NULL hua, toh NOT IN poori query mein 0 ROWS dega! Hamesha NOT EXISTS likho.',trap:'NEVER write: WHERE emp_id NOT IN (SELECT manager_id FROM Employee)!',code:`SELECT e.emp_id, e.name
+FROM Employee e
+WHERE NOT EXISTS (
+  SELECT 1 FROM Employee m WHERE m.manager_id = e.emp_id
+);`},
+  {id:'s37',lv:'L4: Subqueries',q:'37. UNION vs UNION ALL vs INTERSECT (2023 & 2024 dono ke buyers)',why:'UNION duplicates hatata hai, UNION ALL sab rakhta hai (faster). INTERSECT common rows deta hai (Oracle mein EXCEPT ki jagah MINUS chalta hai).',code:`SELECT cust_id FROM Orders WHERE EXTRACT(YEAR FROM order_date) = 2023
+INTERSECT
+SELECT cust_id FROM Orders WHERE EXTRACT(YEAR FROM order_date) = 2024;`},
+  {id:'s38',lv:'L4: Subqueries',q:'38. Duplicate emails DELETE karo, smallest emp_id rakh ke',why:'Oracle mein ROWID har row ka physical address hai. Portable tareeka ROW_NUMBER() hai.',code:`-- Oracle:
+DELETE FROM Employee
+WHERE ROWID NOT IN (SELECT MIN(ROWID) FROM Employee GROUP BY email);
+
+-- Portable:
+DELETE FROM Employee WHERE emp_id IN (
+  SELECT emp_id FROM (
+    SELECT emp_id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY emp_id) AS rn
+    FROM Employee
+  ) WHERE rn > 1
+);`},
+  {id:'s39',lv:'L4: Subqueries',q:'39. Ek UPDATE query se "m" ko "f" aur "f" ko "m" swap karo',why:'UPDATE ke right side mein saari purani row ki values padhi jati hain, isliye temp variable nahi chahiye.',code:`UPDATE Salary SET sex = CASE sex WHEN 'm' THEN 'f' ELSE 'm' END;`},
+  {id:'s40',lv:'L4: Subqueries',q:'40. Oracle MERGE (Upsert: naya ho toh INSERT, purana ho toh UPDATE)',why:'Ek hi atomic statement mein insert aur update dono ho jaate hain.',code:`MERGE INTO Employee t
+USING (SELECT 101 AS id, 'Asha' AS name, 95000 AS salary FROM dual) s
+ON (t.emp_id = s.id)
+WHEN MATCHED THEN UPDATE SET t.salary = s.salary
+WHEN NOT MATCHED THEN INSERT (emp_id, name, salary) VALUES (s.id, s.name, s.salary);`},
+
+  // Level 5: Window Functions & Oracle Hard Queries
+  {id:'s41',lv:'L5: Hard & Windows',q:'41. Nth Highest Salary (General query for any N)',why:'DENSE_RANK() ties pe number skip nahi karta, isliye 3rd highest ke liye rnk = 3 bilkul sahi aata hai.',code:`SELECT DISTINCT salary FROM (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+  FROM Employee
+) WHERE rnk = 3;`},
+  {id:'s42',lv:'L5: Hard & Windows',q:'42. Har department ki Top 2 Salaries (ties ke saath)',why:'PARTITION BY dept_id har dept ke liye alag ranking chalata hai. CTE mein wrap karke bahar rnk <= 2 filter karo.',code:`WITH ranked AS (
+  SELECT name, dept_id, salary,
+         DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+  FROM Employee
+)
+SELECT dept_id, name, salary FROM ranked WHERE rnk <= 2;`},
+  {id:'s43',lv:'L5: Hard & Windows',q:'43. Har customer ka Running Total (date-wise cumulative sum)',why:'ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW likhna zaroori hai taaki same date ke orders alag step pe sum hon.',code:`SELECT cust_id, order_date, amount,
+       SUM(amount) OVER (
+         PARTITION BY cust_id ORDER BY order_date, order_id
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS running_total
+FROM Orders;`},
+  {id:'s44',lv:'L5: Hard & Windows',q:'44. Har customer ka Latest Order aur pichhle order se difference',why:'LAG(amount) pichhli row ki value lata hai; ROW_NUMBER() = 1 latest order pick karta hai.',code:`WITH t AS (
+  SELECT order_id, cust_id, amount,
+         amount - LAG(amount) OVER (PARTITION BY cust_id ORDER BY order_date, order_id) AS diff_prev,
+         ROW_NUMBER() OVER (PARTITION BY cust_id ORDER BY order_date DESC, order_id DESC) AS rn
+  FROM Orders
+)
+SELECT order_id, cust_id, amount, diff_prev FROM t WHERE rn = 1;`},
+  {id:'s45',lv:'L5: Hard & Windows',q:'45. Consecutive Numbers (LeetCode 180: 3+ baar lagatar)',why:'LEAD(num, 1) agla aur LEAD(num, 2) uske agla row dekh ke check karo teeno equal hain ya nahi.',code:`SELECT DISTINCT num AS consecutive_num FROM (
+  SELECT num,
+         LEAD(num, 1) OVER (ORDER BY id) AS n1,
+         LEAD(num, 2) OVER (ORDER BY id) AS n2
+  FROM Logs
+) WHERE num = n1 AND num = n2;`},
+  {id:'s46',lv:'L5: Hard & Windows',q:'46. Har department ka total company salary mein % Share',why:'GROUP BY ke baad SUM(SUM(salary)) OVER () poori table ka grand total de deta hai bina dusri query ke.',code:`SELECT dept_id, SUM(salary) AS dept_total,
+       ROUND(100.0 * SUM(salary) / SUM(SUM(salary)) OVER (), 2) AS pct_share
+FROM Employee
+GROUP BY dept_id;`},
+  {id:'s47',lv:'L5: Hard & Windows',pdf:1,q:'47. [PDF EXACT HARD] Highest Direct Reports wale Manager ka Name',why:'PDF Round 3 mein Employee_Table(Employee_id, Name) aur Manager_Table(Employee_id, Manager_id) diya tha! Pehle Manager_id pe count karo, DENSE_RANK se #1 uthao, phir Name join karo.',trap:'Pehle interviewer se poochna: "Sir direct reports count karne hain ya total hierarchy?" Direct mein Manager 4 (D) jeet-ta hai (2 direct reports: 2, 3)!',code:`WITH direct_cnt AS (
+  SELECT Manager_id, COUNT(*) AS cnt
+  FROM Manager_Table
+  WHERE Manager_id IS NOT NULL
+  GROUP BY Manager_id
+),
+ranked AS (
+  SELECT Manager_id, cnt, DENSE_RANK() OVER (ORDER BY cnt DESC) AS rnk
+  FROM direct_cnt
+)
+SELECT e.Name, r.cnt AS direct_reports
+FROM ranked r
+JOIN Employee_Table e ON e.Employee_id = r.Manager_id
+WHERE r.rnk = 1;`},
+  {id:'s48',lv:'L5: Hard & Windows',pdf:1,q:'48. [PDF TREE SKETCH] Total Reports (Direct + Indirect Hierarchy)',why:'PDF Page 3 ke tree sketch 5-4-(2,3) mein Manager 5 (E) jeet-ta hai agar direct + indirect dono ginein! Recursive CTE har manager ke neeche ke saare subordinates nikalta hai.',code:`-- Oracle 11gR2+ mein 'RECURSIVE' word nahi likhte (MySQL/Postgres/SQLite mein likhte hain):
+WITH hierarchy (root_mgr, emp_id) AS (
+  SELECT Manager_id, Employee_id FROM Manager_Table WHERE Manager_id IS NOT NULL
+  UNION ALL
+  SELECT h.root_mgr, m.Employee_id
+  FROM hierarchy h
+  JOIN Manager_Table m ON m.Manager_id = h.emp_id
+)
+SELECT e.Name, COUNT(*) AS total_reports
+FROM hierarchy h
+JOIN Employee_Table e ON e.Employee_id = h.root_mgr
+GROUP BY e.Employee_id, e.Name
+ORDER BY total_reports DESC
+FETCH FIRST 1 ROW WITH TIES;`},
+  {id:'s49',lv:'L5: Hard & Windows',q:'49. ID sequence mein missing gaps dhundhna (e.g. 1, 2, 5 -> gap 3..4)',why:'Har order_id ko uske agle LEAD(order_id) se compare karo; jahan difference > 1 hai wahan gap hai.',code:`SELECT order_id + 1 AS gap_start, next_id - 1 AS gap_end FROM (
+  SELECT order_id, LEAD(order_id) OVER (ORDER BY order_id) AS next_id
+  FROM Orders
+) WHERE next_id - order_id > 1;`},
+  {id:'s50',lv:'L5: Hard & Windows',q:'50. 2023 aur 2024 dono mein order karne wale customers (bina INTERSECT)',why:'WHERE mein dono saal rakho, phir HAVING COUNT(DISTINCT year) = 2 check karo.',code:`SELECT cust_id
+FROM Orders
+WHERE EXTRACT(YEAR FROM order_date) IN (2023, 2024)
+GROUP BY cust_id
+HAVING COUNT(DISTINCT EXTRACT(YEAR FROM order_date)) = 2;`}
+];
+
+/* OOPS BASIC -> ADVANCED DATA */
+const OOP_ITEMS = [
+  {id:'o1',lv:'1. Basics',q:'1. Class, Object, Constructor, Destructor & this Pointer',why:'Class ek blueprint/naksha hai (memory nahi leta); Object usse bana asli ghar hai (RAM leta hai). Constructor object bante hi chalta hai, Destructor (~) object khatam hone pe. "this" current object ka address hai.',code:`#include <iostream>
+using namespace std;
+
+class Student {
+public:
+    string name;
+    int roll;
+    Student(string name, int roll) { // Constructor
+        this->name = name;           // this->name = object ka variable
+        this->roll = roll;
+        cout << "Created: " << this->name << "\\n";
+    }
+    void show() { cout << name << " (#" << roll << ")\\n"; }
+    ~Student() { cout << "Destroyed: " << name << "\\n"; } // Destructor
+};
+
+int main() {
+    Student s1("Aarav", 101);
+    s1.show();
+    return 0;
+}`,out:`Created: Aarav
+Aarav (#101)
+Destroyed: Aarav`},
+  {id:'o2',lv:'1. Basics',q:'2. struct vs class + Initialiser List + const/mutable',why:'struct mein sab default public hota hai, class mein private. Initialiser list (: x(x)) const variables, references (&), aur base constructor ke liye zaroori hai. Members declare hone ke order mein initialize hote hain!',trap:'const function mein member modify karne pe error aata hai — sirf "mutable" member badal sakte ho (e.g. cache/counter).',code:`#include <iostream>
+using namespace std;
+
+class Box {
+    const int id;          // sirf initialiser list se set ho sakta hai!
+    mutable int reads = 0; // const function mein bhi badal sakta hai
+public:
+    Box(int i) : id(i) {}
+    int getId() const { reads++; return id; }
+    int getReads() const { return reads; }
+};
+
+int main() {
+    Box b(7);
+    cout << b.getId() << " reads=" << b.getReads() << "\\n";
+    return 0;
+}`,out:`7 reads=1`},
+  {id:'o3',lv:'2. Four Pillars',q:'3. Pillar 1: Encapsulation (Data Hiding + Validation)',why:'Data (balance) ko private rakho aur sirf controlled public functions (deposit/withdraw) do jo galat value (-500) jaane se rokein.',code:`#include <iostream>
+using namespace std;
+
+class BankAccount {
+private:
+    double balance; // bahar se direct access band!
+public:
+    BankAccount(double init) : balance(init >= 0 ? init : 0) {}
+    void deposit(double amt) { if (amt > 0) balance += amt; }
+    bool withdraw(double amt) {
+        if (amt <= 0 || amt > balance) return false;
+        balance -= amt;
+        return true;
+    }
+    double getBalance() const { return balance; }
+};
+
+int main() {
+    BankAccount acc(1000);
+    acc.deposit(500);
+    cout << acc.withdraw(2000) << " " << acc.getBalance() << "\\n";
+    return 0;
+}`,out:`0 1500`},
+  {id:'o4',lv:'2. Four Pillars',q:'4. Pillar 2: Abstraction (Abstract Class & Pure Virtual = 0)',why:'User ko sirf "kya karna hai" (pay) dikhao, "kaise hoga" (UPI vs Card) chhipao. Jisme ek bhi pure virtual (= 0) function ho woh Abstract Class hoti hai — uska direct object nahi ban sakta!',trap:'Encapsulation = Data chhipana (private). Abstraction = Complexity chhipana (interface).',code:`#include <iostream>
+using namespace std;
+
+class PaymentMethod { // Abstract class (Java mein 'interface')
+public:
+    virtual void pay(int amount) = 0; // Pure virtual
+    virtual ~PaymentMethod() = default;
+};
+
+class UPI : public PaymentMethod {
+public:
+    void pay(int amount) override { cout << "Paid Rs." << amount << " via UPI\\n"; }
+};
+
+class Card : public PaymentMethod {
+public:
+    void pay(int amount) override { cout << "Paid Rs." << amount << " via Card\\n"; }
+};
+
+void checkout(PaymentMethod& m, int amt) { m.pay(amt); }
+
+int main() {
+    UPI u; Card c;
+    checkout(u, 250);
+    checkout(c, 999);
+    return 0;
+}`,out:`Paid Rs.250 via UPI
+Paid Rs.999 via Card`},
+  {id:'o5',lv:'2. Four Pillars',q:'5. Pillar 3: Inheritance (Modes + Constructor/Destructor Order)',why:'Parent ke features Child ko milte hain (IS-A). Construction hamesha Parent -> Child chalti hai, Destruction ulta Child -> Parent.',trap:'class Der : Base likhne pe default PRIVATE inheritance hoti hai! Hamesha public likho.',code:`#include <iostream>
+using namespace std;
+
+class Vehicle {
+protected:
+    int speed; // Child class access kar sakti hai, bahar wala nahi
+public:
+    Vehicle(int s) : speed(s) { cout << "1. Vehicle()\\n"; }
+    ~Vehicle() { cout << "4. ~Vehicle()\\n"; }
+};
+
+class Car : public Vehicle {
+public:
+    Car(int s) : Vehicle(s) { cout << "2. Car()\\n"; }
+    void honk() { cout << "Beep at " << speed << " km/h\\n"; }
+    ~Car() { cout << "3. ~Car()\\n"; }
+};
+
+int main() {
+    Car c(80);
+    c.honk();
+    return 0;
+}`,out:`1. Vehicle()
+2. Car()
+Beep at 80 km/h
+3. ~Car()
+4. ~Vehicle()`},
+  {id:'o6',lv:'2. Four Pillars',pdf:1,q:'6. Pillar 4: Polymorphism (Overloading + Dynamic Virtual + Slicing)',why:'PDF Round 2 Exact! Compile-time = same name, different params (overloading) ya operators (+). Runtime/Dynamic = Base pointer pe virtual function call karne par actual Child object ka function chalta hai!',trap:'Object Slicing: Base b = Derived(); se Derived kat jata hai aur Base wala function chalta hai! Virtual Destructor (~Base) na ho toh Derived memory leak hoti hai!',code:`#include <iostream>
+using namespace std;
+
+struct Point {
+    int x, y;
+    Point operator+(const Point& o) const { return {x + o.x, y + o.y}; }
+};
+void print(int a)    { cout << "int: " << a << "\\n"; }
+void print(double a) { cout << "dbl: " << a << "\\n"; }
+
+class Shape {
+public:
+    virtual double area() const { return 0; }
+    virtual ~Shape() { cout << "~Shape\\n"; }
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double r) : r(r) {}
+    double area() const override { return 3.14 * r * r; }
+    ~Circle() override { cout << "~Circle "; }
+};
+
+int main() {
+    Point p = Point{1,2} + Point{3,4};
+    print(p.x); print(3.5);
+
+    Shape* ptr = new Circle(2);
+    cout << "Ptr area=" << ptr->area() << "\\n";     // 12.56 (Dynamic!)
+    Shape sliced = Circle(2);                       // Slicing!
+    cout << "Sliced area=" << sliced.area() << "\\n"; // 0
+    delete ptr;
+    return 0;
+}`,out:`int: 4
+dbl: 3.5
+Ptr area=12.56
+~Circle ~Shape
+Sliced area=0
+~Circle ~Shape
+~Shape`},
+  {id:'o7',lv:'3. Deep Traps',pdf:1,q:'7. vtable & vptr Internals (Runtime Pe Kaise Kaam Karta Hai?)',why:'PDF Round 2! Har virtual function wali class ke liye compiler 1 static table (vtable) banata hai jisme function addresses hote hain. Har object mein ek hidden 8-byte vptr add hota hai.',trap:'1) Empty class sizeof = 1 byte; 1 virtual function wali class sizeof = 8 bytes (vptr). 2) Constructor virtual nahi ho sakta, aur constructor ke andar virtual call hamesha Base version chalati hai!',code:`#include <iostream>
+using namespace std;
+
+struct Empty {};
+struct Base {
+    Base() { greet(); } // Constructor mein virtual dispatch nahi hota!
+    virtual void greet() { cout << "Base\\n"; }
+    virtual ~Base() = default;
+};
+struct Der : Base {
+    void greet() override { cout << "Der\\n"; }
+};
+
+int main() {
+    Der d; // Base constructor ke time Der abhi bana hi nahi tha -> prints Base!
+    cout << "sizeof(Empty)=" << sizeof(Empty) << " sizeof(Base)=" << sizeof(Base) << "\\n";
+    return 0;
+}`,out:`Base
+sizeof(Empty)=1 sizeof(Base)=8`},
+  {id:'o8',lv:'3. Deep Traps',q:'8. Diamond Problem & Virtual Inheritance',why:'B aur C dono A se inherit karein, aur D dono B & C se, toh D mein A ki 2 copies banengi (ambiguous error!). Fix: B aur C dono mein "virtual public A" lagao.',code:`#include <iostream>
+using namespace std;
+
+class Device { public: int id = 42; };
+class Scanner : virtual public Device {}; // virtual share karega!
+class Printer : virtual public Device {};
+class AllInOne : public Scanner, public Printer {};
+
+int main() {
+    AllInOne m;
+    cout << m.id << "\\n"; // 42
+    return 0;
+}`,out:`42`},
+  {id:'o9',lv:'3. Deep Traps',pdf:1,q:'9. Friend Functions, Friend Classes & Static Members (5 Rules!)',why:'PDF Round 2 Exact! Friend ek non-member function hai jo private members access kar sakta hai (e.g., operator<<). Static member sabhi objects mein 1 shared copy hota hai.',trap:'5 Rules: 1) Mutual nahi, 2) Transitive nahi, 3) Inherit nahi hota, 4) Friend ke paas "this" nahi hota, 5) Carefully use karne pe getters expose karne se bachata hai!',code:`#include <iostream>
+using namespace std;
+
+class Box {
+    int width;
+    static int count; // shared across all objects
+public:
+    Box(int w) : width(w) { count++; }
+    static int getCount() { return count; } // no 'this' pointer
+    friend void doubleWidth(Box& b);
+    friend ostream& operator<<(ostream& os, const Box& b);
+};
+int Box::count = 0; // class ke bahar define karna MUST!
+
+void doubleWidth(Box& b) { b.width *= 2; }
+ostream& operator<<(ostream& os, const Box& b) { return os << "Box(" << b.width << ")"; }
+
+int main() {
+    Box b1(10), b2(20);
+    doubleWidth(b1);
+    cout << b1 << " total=" << Box::getCount() << "\\n";
+    return 0;
+}`,out:`Box(20) total=2`},
+  {id:'o10',lv:'3. Deep Traps',q:'10. Shallow vs Deep Copy, Rule of 3/5/0 & Smart Pointers',why:'Raw pointer member ho toh default copy sirf address copy karti hai (Shallow -> double free crash!). Deep copy naya buffer banati hai. Rule of 0: std::string aur unique_ptr use karo taaki khud destructor na likhna pade.',trap:'Copy constructor hamesha const T& leta hai — value loge toh copy banane ke liye phir copy call hogi (infinite recursion)!',code:`#include <iostream>
+#include <cstring>
+#include <memory>
+using namespace std;
+
+class MyStr {
+    char* data;
+public:
+    MyStr(const char* s) { data = new char[strlen(s) + 1]; strcpy(data, s); }
+    MyStr(const MyStr& o) { data = new char[strlen(o.data) + 1]; strcpy(data, o.data); } // Deep
+    MyStr& operator=(MyStr o) { swap(data, o.data); return *this; }
+    ~MyStr() { delete[] data; }
+    void setFirst(char c) { data[0] = c; }
+    const char* str() const { return data; }
+};
+
+int main() {
+    MyStr a("cat"), b = a;
+    b.setFirst('b');
+    cout << a.str() << " vs " << b.str() << "\\n";
+
+    unique_ptr<MyStr> p = make_unique<MyStr>("smart"); // scope end pe auto delete!
+    cout << p->str() << "\\n";
+    return 0;
+}`,out:`cat vs bat
+smart`},
+  {id:'o11',lv:'4. Advanced & SOLID',q:'11. Function Hiding, Pure Virtual Destructor & C++ Interview Traps',why:'1) Derived mein same naam ka alag signature function Base ke saare overloads hide kar deta hai (fix: using Base::f;). 2) Pure virtual destructor ko body dena COMPULSORY hai.',code:`#include <iostream>
+using namespace std;
+
+struct Base {
+    virtual ~Base() = 0; // pure virtual destructor
+    void f(int x) { cout << "Base int " << x << "\\n"; }
+};
+Base::~Base() { cout << "~Base\\n"; } // Body zaroori hai!
+
+struct Der : Base {
+    using Base::f; // Hiding se bachata hai!
+    void f(double d) { cout << "Der dbl " << d << "\\n"; }
+    ~Der() override { cout << "~Der "; }
+};
+
+int main() {
+    Der d;
+    d.f(5);   // Base int 5
+    d.f(2.5); // Der dbl 2.5
+    return 0;
+}`,out:`Base int 5
+Der dbl 2.5
+~Der ~Base`},
+  {id:'o12',lv:'4. Advanced & SOLID',q:'12. SOLID Principles (Har Letter 1 Line + Code Fix)',why:'Har LLD design SOLID follow karta hai taaki naya feature aane pe purana working code na toote:',code:`// S - Single Responsibility: Invoice calc aur DB save alag classes mein rakho.
+// O - Open/Closed: if (type == UPI) else if (CARD) ki jagah Strategy interface banao.
+// L - Liskov Substitution: Child class parent ki jagah bina bug ke chal sake (Square != Rectangle).
+// I - Interface Segregation: Ek moti interface ki jagah chhoti interfaces (Printable, Scannable).
+// D - Dependency Inversion: Concrete MySQL class pe nahi, abstract Repository interface pe depend karo.`},
+  {id:'o13',lv:'4. Advanced & SOLID',q:'13. Top 5 Design Patterns (Singleton, Factory, Strategy, Observer, State)',why:'Interview mein LLD code likhte waqt inka naam bolna aur plug karna turant bonus marks dilata hai:',code:`// 1. Thread-safe Meyers Singleton (C++11+):
+class Logger {
+    Logger() {}
+public:
+    Logger(const Logger&) = delete;
+    static Logger& get() { static Logger inst; return inst; }
+};
+// 2. Strategy: Runtime pe algo swap (FareStrategy -> MiniFare / SedanFare).
+// 3. Factory: Object banana hide karo (makeStrategy(type)).
+// 4. Observer: Event hone pe sab subscribers ko notify karo (vector<Listener*>).
+// 5. State: Object ka behaviour state pe badle (VendingMachine: IdleState -> DispenseState).`}
+];
+
+/* LLD DESIGNS DATA */
+const LLD_ITEMS = [
+  {id:'l1',lv:'LLD 1: Chess',pdf:1,q:'1. Design Chess (4 Pillars + Smart Pointers + Clean Hierarchy)',why:'Chess dikhata hai ki kaise Abstract Piece aur Polymorphism se bina if-else ke clean game banta hai. Board grid mein unique_ptr<Piece> rakhta hai aur isPathClear() sliding pieces (Rook/Bishop/Queen) ke liye shared hai.',code:`#include <bits/stdc++.h>
+using namespace std;
+
+enum class Color { WHITE, BLACK };
+struct Pos { int r, c; };
+class Board;
+
+class Piece { // Abstraction
+public:
+    Color color; char sym;
+    Piece(Color c, char s) : color(c), sym(s) {}
+    virtual bool canMove(const Board& b, Pos f, Pos t) const = 0;
+    virtual ~Piece() = default;
+};
+
+class Board { // Encapsulation + Composition
+    unique_ptr<Piece> grid[8][8];
+public:
+    bool inBounds(Pos p) const { return p.r>=0 && p.r<8 && p.c>=0 && p.c<8; }
+    Piece* at(Pos p) const { return grid[p.r][p.c].get(); }
+    void place(Pos p, unique_ptr<Piece> pc) { grid[p.r][p.c] = move(pc); }
+
+    bool isPathClear(Pos f, Pos t) const {
+        int dr = (t.r > f.r) - (t.r < f.r);
+        int dc = (t.c > f.c) - (t.c < f.c);
+        for (int r = f.r + dr, c = f.c + dc; r != t.r || c != t.c; r += dr, c += dc)
+            if (grid[r][c]) return false;
+        return true;
+    }
+    void movePiece(Pos f, Pos t) {
+        if (grid[t.r][t.c]) cout << "Captured " << grid[t.r][t.c]->sym << "! ";
+        grid[t.r][t.c] = move(grid[f.r][f.c]);
+    }
+};
+
+struct Rook : Piece {
+    Rook(Color c) : Piece(c, c==Color::WHITE?'R':'r') {}
+    bool canMove(const Board& b, Pos f, Pos t) const override {
+        return (f.r==t.r || f.c==t.c) && b.isPathClear(f,t);
+    }
+};
+struct Bishop : Piece {
+    Bishop(Color c) : Piece(c, c==Color::WHITE?'B':'b') {}
+    bool canMove(const Board& b, Pos f, Pos t) const override {
+        return abs(f.r-t.r)==abs(f.c-t.c) && b.isPathClear(f,t);
+    }
+};
+struct Knight : Piece {
+    Knight(Color c) : Piece(c, c==Color::WHITE?'N':'n') {}
+    bool canMove(const Board&, Pos f, Pos t) const override {
+        return abs(f.r-t.r) * abs(f.c-t.c) == 2;
+    }
+};
+struct Queen : Piece {
+    Queen(Color c) : Piece(c, c==Color::WHITE?'Q':'q') {}
+    bool canMove(const Board& b, Pos f, Pos t) const override {
+        int dr = abs(f.r-t.r), dc = abs(f.c-t.c);
+        return (f.r==t.r || f.c==t.c || dr==dc) && b.isPathClear(f,t);
+    }
+};
+struct King : Piece {
+    King(Color c) : Piece(c, c==Color::WHITE?'K':'k') {}
+    bool canMove(const Board&, Pos f, Pos t) const override {
+        return max(abs(f.r-t.r), abs(f.c-t.c)) == 1;
+    }
+};
+
+class ChessGame {
+    Board board; Color turn = Color::WHITE;
+public:
+    ChessGame() {
+        board.place({0,0}, make_unique<Rook>(Color::WHITE));
+        board.place({0,1}, make_unique<Knight>(Color::WHITE));
+        board.place({0,3}, make_unique<Queen>(Color::WHITE));
+        board.place({7,3}, make_unique<King>(Color::BLACK));
+        board.place({3,0}, make_unique<Bishop>(Color::BLACK));
+    }
+    bool play(Pos f, Pos t) {
+        if (!board.inBounds(f) || !board.inBounds(t) || (f.r==t.r && f.c==t.c)) return false;
+        Piece* src = board.at(f);
+        if (!src || src->color != turn) return false;
+        Piece* dst = board.at(t);
+        if (dst && dst->color == turn) return false;
+        if (!src->canMove(board, f, t)) return false;
+
+        board.movePiece(f, t);
+        cout << src->sym << " moved\\n";
+        turn = (turn == Color::WHITE) ? Color::BLACK : Color::WHITE;
+        return true;
+    }
+};
+
+int main() {
+    ChessGame g;
+    cout << g.play({0,0}, {2,0}) << "\\n";
+    cout << g.play({3,0}, {0,3}) << "\\n";
+    cout << g.play({7,3}, {5,3}) << "\\n";
+    return 0;
+}`,out:`R moved
+1
+Captured Q! b moved
+1
+0
+Follow-ups: Undo -> Command Pattern stack<MoveRecord>; Check -> simulate move & test enemy canMove to King.`},
+  {id:'l2',lv:'LLD 2: Elevator',pdf:1,q:'2. Design Elevator System (LOOK Strategy + State + Mutex)',why:'std::set<int> sorted stops rakhta hai, DispatchStrategy runtime pe badal sakte ho (Open/Closed), aur std::mutex multiple floor button presses ko thread-safe banata hai.',code:`#include <bits/stdc++.h>
+using namespace std;
+
+enum class Dir { UP, DOWN, IDLE };
+enum class State { MOVING, IDLE, MAINTENANCE };
+struct Request { int srcFloor, destFloor; Dir dir; };
+
+class Elevator {
+public:
+    int id, curFloor = 0;
+    Dir dir = Dir::IDLE; State state = State::IDLE;
+    set<int> stops;
+    Elevator(int id) : id(id) {}
+
+    void addStop(int f) {
+        stops.insert(f);
+        if (dir == Dir::IDLE) dir = (f >= curFloor) ? Dir::UP : Dir::DOWN;
+        state = State::MOVING;
+    }
+    void step() {
+        if (stops.empty()) { dir = Dir::IDLE; state = State::IDLE; return; }
+        if (dir == Dir::UP) {
+            auto it = stops.lower_bound(curFloor);
+            if (it == stops.end()) dir = Dir::DOWN;
+            else if (curFloor < *it) curFloor++;
+        } else if (dir == Dir::DOWN) {
+            auto up = stops.upper_bound(curFloor);
+            if (up == stops.begin()) dir = Dir::UP;
+            else if (curFloor > *prev(up)) curFloor--;
+        }
+        if (stops.count(curFloor)) {
+            stops.erase(curFloor);
+            cout << "Lift " << id << " stopped at " << curFloor << "\\n";
+        }
+        if (stops.empty()) { dir = Dir::IDLE; state = State::IDLE; }
+    }
+};
+
+struct DispatchStrategy {
+    virtual int select(const vector<Elevator>& lifts, const Request& req) = 0;
+    virtual ~DispatchStrategy() = default;
+};
+
+struct LookDispatch : DispatchStrategy {
+    int select(const vector<Elevator>& lifts, const Request& req) override {
+        int bestIdx = -1, bestCost = INT_MAX;
+        for (int i = 0; i < (int)lifts.size(); i++) {
+            if (lifts[i].state == State::MAINTENANCE) continue;
+            bool onWay = (lifts[i].dir == Dir::IDLE) ||
+                         (lifts[i].dir == req.dir &&
+                         ((req.dir == Dir::UP && lifts[i].curFloor <= req.srcFloor) ||
+                          (req.dir == Dir::DOWN && lifts[i].curFloor >= req.srcFloor)));
+            int cost = abs(lifts[i].curFloor - req.srcFloor) + (onWay ? 0 : 100);
+            if (cost < bestCost) { bestCost = cost; bestIdx = i; }
+        }
+        return bestIdx;
+    }
+};
+
+class ElevatorController {
+    vector<Elevator> lifts;
+    unique_ptr<DispatchStrategy> strategy;
+    mutex mtx;
+public:
+    ElevatorController(int n, unique_ptr<DispatchStrategy> s) : strategy(move(s)) {
+        for (int i = 1; i <= n; i++) lifts.emplace_back(i);
+    }
+    bool requestLift(const Request& req) {
+        lock_guard<mutex> lk(mtx);
+        int idx = strategy->select(lifts, req);
+        if (idx == -1) return false;
+        lifts[idx].addStop(req.srcFloor);
+        lifts[idx].addStop(req.destFloor);
+        cout << "Assigned Lift " << lifts[idx].id << "\\n";
+        return true;
+    }
+    void tickAll(int steps) { while (steps--) for (auto& l : lifts) l.step(); }
+};
+
+int main() {
+    ElevatorController ctrl(2, make_unique<LookDispatch>());
+    ctrl.requestLift({2, 5, Dir::UP});
+    ctrl.tickAll(6);
+    return 0;
+}`,out:`Assigned Lift 1
+Lift 1 stopped at 2
+Lift 1 stopped at 5`},
+  {id:'l3',lv:'LLD 3: Parking Lot',q:'3. Design Parking Lot (Composition + Pricing Strategy + Mutex)',why:'Spot sizes Small/Medium/Large sorted rakhe hain taaki smallest fitting spot mile. PricingStrategy future mein weekend/surge pricing allow karti hai.',code:`#include <bits/stdc++.h>
+using namespace std;
+
+enum class Size { Small, Medium, Large };
+struct Vehicle { string plate; Size size; };
+struct Spot { int id; Size size; bool free = true; };
+struct Ticket { int spotId; string plate; long long inMin; };
+
+struct PricingStrategy {
+    virtual long long fee(long long mins) const = 0;
+    virtual ~PricingStrategy() = default;
+};
+struct HourlyPricing : PricingStrategy {
+    int rate; HourlyPricing(int r) : rate(r) {}
+    long long fee(long long mins) const override { return max(1LL, (mins + 59) / 60) * rate; }
+};
+
+class ParkingLot {
+    vector<Spot> spots;
+    unordered_map<string, Ticket> active;
+    unique_ptr<PricingStrategy> pricing;
+    mutex mtx;
+public:
+    ParkingLot(int s, int m, int l, unique_ptr<PricingStrategy> p) : pricing(move(p)) {
+        int id = 0;
+        for (int i=0;i<s;i++) spots.push_back({id++, Size::Small});
+        for (int i=0;i<m;i++) spots.push_back({id++, Size::Medium});
+        for (int i=0;i<l;i++) spots.push_back({id++, Size::Large});
+    }
+    optional<Ticket> park(const Vehicle& v, long long nowMin) {
+        lock_guard<mutex> lk(mtx);
+        for (auto& sp : spots)
+            if (sp.free && sp.size >= v.size) {
+                sp.free = false;
+                return active[v.plate] = {sp.id, v.plate, nowMin};
+            }
+        return nullopt;
+    }
+    long long unpark(const string& plate, long long nowMin) {
+        lock_guard<mutex> lk(mtx);
+        Ticket t = active.at(plate); active.erase(plate);
+        spots[t.spotId].free = true;
+        return pricing->fee(nowMin - t.inMin);
+    }
+};
+
+int main() {
+    ParkingLot lot(1, 2, 1, make_unique<HourlyPricing>(20));
+    auto t = lot.park({"GJ05AB1234", Size::Medium}, 0);
+    cout << "Spot=" << t->spotId << " Fee=" << lot.unpark("GJ05AB1234", 130) << "\\n";
+    return 0;
+}`,out:`Spot=1 Fee=60`},
+  {id:'l4',lv:'LLD 4: Ride / Pattern Combo',q:'4. Design Ride Booking (Models + Strategy + Factory + Observer + Singleton)',why:'Ye 40-line template har design pattern (Singleton, Factory, Strategy, Observer) ko ek chhote flow mein dikhata hai.',code:`#include <bits/stdc++.h>
+using namespace std;
+
+enum class RideType { MINI, SEDAN };
+struct RideRequest { string user; int km; RideType type; };
+
+struct FareStrategy { virtual int calc(int km) const = 0; virtual ~FareStrategy() = default; };
+struct MiniFare : FareStrategy  { int calc(int km) const override { return 50 + km * 10; } };
+struct SedanFare : FareStrategy { int calc(int km) const override { return 80 + km * 15; } };
+
+unique_ptr<FareStrategy> makeStrategy(RideType t) {
+    return (t == RideType::MINI) ? unique_ptr<FareStrategy>(make_unique<MiniFare>()) : make_unique<SedanFare>();
+}
+
+struct RideListener { virtual void onBooked(const string& msg) = 0; virtual ~RideListener() = default; };
+struct UserApp : RideListener { void onBooked(const string& m) override { cout << "[App] " << m << "\\n"; } };
+
+class RideService {
+    vector<RideListener*> subs;
+    mutex mtx;
+    RideService() {}
+public:
+    static RideService& instance() { static RideService s; return s; }
+    void addListener(RideListener* l) { subs.push_back(l); }
+    int book(const RideRequest& req) {
+        lock_guard<mutex> lk(mtx);
+        int fare = makeStrategy(req.type)->calc(req.km);
+        for (auto* l : subs) l->onBooked(req.user + " fare=Rs." + to_string(fare));
+        return fare;
+    }
+};
+
+int main() {
+    UserApp app;
+    auto& svc = RideService::instance();
+    svc.addListener(&app);
+    svc.book({"Jeevant", 10, RideType::SEDAN});
+    return 0;
+}`,out:`[App] Jeevant fare=Rs.230`},
+  {id:'l5',lv:'Quick Blueprints',q:'5. 4 Bonus Blueprints: Vending Machine, BookMyShow, Tic-Tac-Toe, Splitwise',why:'Agar interviewer inme se koi poochhe toh turant yeh classes aur patterns bol do:',code:`// 1. VENDING MACHINE / ATM:
+//    Classes: Machine, Inventory, Item, State (IdleState -> HasMoneyState -> DispenseState)
+//    Patterns: State Pattern (no big if/else) + Chain of Responsibility (500->200->100 notes)
+
+// 2. BOOKMYSHOW (Ticket Booking):
+//    Classes: Movie, Show, Seat(AVAILABLE/LOCKED/BOOKED), Booking, PricingStrategy
+//    Key Answer: 5-min TTL Seat Lock (Redis) + DB row lock (SELECT ... FOR UPDATE) / version col
+
+// 3. TIC-TAC-TOE:
+//    Classes: Board, Player, Move, Game
+//    Key Trick: O(1) win check via rowSum[r], colSum[c], diag, antiDiag (+1 for X, -1 for O)
+
+// 4. SPLITWISE:
+//    Classes: User, Group, Expense, SplitStrategy (Equal/Exact/Percent), BalanceSheet`}
+];
+
+/* RENDERER */
+function updateProgress(){
+  const total = SQL_ITEMS.length + OOP_ITEMS.length + LLD_ITEMS.length;
+  const n = doneSet.size;
+  document.getElementById('pbar').style.width = (total ? (n / total * 100) : 0) + '%';
+  document.getElementById('ptext').textContent = n + ' / ' + total + ' done';
+}
+
+function renderItem(it, prefix){
+  const isDone = doneSet.has(it.id);
+  const codeId = prefix + '-' + it.id;
+  return `<details class="item" data-id="${it.id}">
+    <summary>
+      <div class="sumtxt">
+        <div>${esc(it.q)}</div>
+        <div class="badges">
+          <span class="badge">${esc(it.lv)}</span>
+          ${it.pdf?'<span class="badge pdf">PDF EXACT</span>':''}
+          ${isDone?'<span class="badge done">DONE</span>':''}
+        </div>
+      </div>
+    </summary>
+    <div class="body">
+      <div class="why"><b>Asaan Concept:</b> ${esc(it.why)}</div>
+      ${it.trap?`<div class="trap"><b>Trap / Catch:</b> ${esc(it.trap)}</div>`:''}
+      <div class="codebox"><button class="copybtn" type="button" data-copy="${codeId}">Copy</button><pre><code id="${codeId}">${esc(it.code)}</code></pre></div>
+      ${it.out?`<div class="outbox"><b>Output / Follow-up:</b>\n${esc(it.out)}</div>`:''}
+      <button class="donebtn ${isDone?'isdone':''}" type="button" data-done="${it.id}">${isDone?'Done (Tap to Undo)':'Mark Done'}</button>
+    </div>
+  </details>`;
+}
+
+function setupTrack(items, listId, chipsId, searchId, pdfBtnId, prefix){
+  const lvs = ['All', ...new Set(items.map(x=>x.lv))];
+  let curLv = 'All', pdfOnly = false, q = '';
+  const listEl = document.getElementById(listId);
+  const chipsEl = chipsId ? document.getElementById(chipsId) : null;
+  function draw(){
+    if(chipsEl){
+      chipsEl.innerHTML = lvs.map(l=>`<button class="chip" type="button" aria-pressed="${l===curLv}" data-lv="${esc(l)}">${esc(l)}${l==='All'?' ('+items.length+')':''}</button>`).join('');
+    }
+    const ql = q.toLowerCase();
+    const filtered = items.filter(x =>
+      (curLv==='All' || x.lv===curLv) &&
+      (!pdfOnly || x.pdf) &&
+      (!ql || (x.q+' '+x.why+' '+x.code+' '+x.lv).toLowerCase().includes(ql))
+    );
+    listEl.innerHTML = filtered.map(x=>renderItem(x, prefix)).join('') || '<div class="card">Koi match nahi mila — search clear karo.</div>';
+  }
+  if(chipsEl) chipsEl.addEventListener('click',e=>{
+    const b=e.target.closest('.chip');if(!b)return;curLv=b.dataset.lv;draw();
+  });
+  if(searchId) document.getElementById(searchId).addEventListener('input',e=>{q=e.target.value;draw();});
+  if(pdfBtnId) document.getElementById(pdfBtnId).addEventListener('click',e=>{
+    pdfOnly=!pdfOnly;e.target.setAttribute('aria-pressed',pdfOnly);draw();
+  });
+  listEl.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-done]');if(!b)return;
+    const id=b.dataset.done;
+    if(doneSet.has(id))doneSet.delete(id); else doneSet.add(id);
+    store.set('done',[...doneSet]);
+    updateProgress();
+    const det=b.closest('details.item');const wasOpen=det.open;
+    const item=items.find(x=>x.id===id);
+    const tmp=document.createElement('div');tmp.innerHTML=renderItem(item,prefix);
+    const nd=tmp.firstElementChild;nd.open=wasOpen;det.replaceWith(nd);
+  });
+  draw();
+}
+
+setupTrack(SQL_ITEMS, 'sqlList', 'sqlChips', 'sqlSearch', 'sqlPdfBtn', 'sq');
+setupTrack(OOP_ITEMS, 'oopList', 'oopChips', 'oopSearch', 'oopPdfBtn', 'oo');
+setupTrack(LLD_ITEMS, 'lldList', null, null, null, 'll');
+updateProgress();
+
+/* Copy code */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-copy]');if(!b)return;
+  const el=document.getElementById(b.dataset.copy);if(!el)return;
+  try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied!';}
+  catch(err){b.textContent='Hold to copy';}
+  setTimeout(()=>b.textContent='Copy',1400);
+});
+}
+</script>
+</body>
+</html>
