@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS743 Deep Learning — A4 Cheat Sheet</title>
+<style>
+@page { size: A4; margin: 4mm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Arial Narrow", "Liberation Sans Narrow", Arial, Helvetica, sans-serif; font-size: 6.15pt; line-height: 1.13; color: #000; background: #fff; }
+.page { width: 202mm; height: 289mm; overflow: hidden; column-count: 4; column-gap: 1.6mm; column-rule: 0.3pt solid #999; page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+h1 { font-size: 7.4pt; background: #000; color: #fff; padding: 0.3mm 0.8mm; margin: 0.6mm 0 0.3mm; break-after: avoid; }
+h2 { font-size: 6.5pt; border-bottom: 0.4pt solid #000; margin: 0.6mm 0 0.2mm; break-after: avoid; color: #003; }
+p, li { margin: 0 0 0.25mm; }
+ul { padding-left: 2.2mm; }
+b { font-weight: 700; }
+.k { background: #e8e8e8; padding: 0 0.4mm; border-radius: 0.5mm; }
+.box { border: 0.4pt solid #000; padding: 0.3mm 0.6mm; margin: 0.3mm 0; break-inside: avoid; }
+.warn { border: 0.6pt dashed #000; padding: 0.3mm 0.6mm; margin: 0.3mm 0; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 0.3mm 0; break-inside: avoid; }
+td, th { border: 0.3pt solid #777; padding: 0.1mm 0.4mm; vertical-align: top; text-align: left; }
+th { background: #ddd; }
+sub, sup { font-size: 75%; line-height: 0; }
+.m { font-family: "Cambria Math", "STIX Two Math", "DejaVu Serif", serif; font-size: 96%; }
+.hdr { column-span: all; text-align: center; font-size: 7pt; font-weight: bold; border-bottom: 0.6pt solid #000; margin-bottom: 0.4mm; }
+@media screen { body { background: #888; } .page { background: #fff; margin: 6mm auto; padding: 4mm; height: auto; min-height: 289mm; box-shadow: 0 0 6px #333; width: 210mm; } }
+</style>
+</head>
+<body>
+
+<!-- ======================= PAGE 1 (FRONT) ======================= -->
+<div class="page">
+<div class="hdr">CS743 DEEP LEARNING — FORMULA SHEET (FRONT): Tensors · Geometry · Groups · Learning · Neurons · Losses · Backprop · Optimisation</div>
+
+<h1>0. TENSORS</h1>
+<p><b>Order</b> = # axes (NOT # entries). R<sup>1000×1000</sup> is order 2 with 10<sup>6</sup> entries. <b>Shape</b>=(I<sub>1</sub>,…,I<sub>k</sub>); #entries=∏I<sub>i</sub>. Scalar 0, vector 1, matrix 2. Image H×W×C (3), batch B×H×W×C (4), video B×T×H×W×C (5), text B×T×d. PyTorch NCHW, TF NHWC.</p>
+<p><b>Indexing</b>: math X<sub>1,1,1</sub> = code X[0,0,0]; math X<sub>i,j,k</sub> = X[i−1,j−1,k−1]. Slice fixes some indices.</p>
+<p><b>Dense</b>: h=Wx+b, W∈R<sup>m×d</sup>,x∈R<sup>d</sup>→h∈R<sup>m</sup>; params m·d+m. Batch: H=XW<sup>⊤</sup>+1b<sup>⊤</sup>, X∈R<sup>B×d</sup>→H∈R<sup>B×m</sup>.</p>
+<table><tr><th></th><th>Outer u∘v=uv<sup>⊤</sup></th><th>Hadamard ⊙</th><th>Kronecker ⊗</th></tr>
+<tr><td>in</td><td>u∈R<sup>m</sup>,v∈R<sup>n</sup></td><td>same shape</td><td>m×n, p×q</td></tr>
+<tr><td>out</td><td>m×n, (uv<sup>⊤</sup>)<sub>ij</sub>=u<sub>i</sub>v<sub>j</sub></td><td>same, A<sub>ij</sub>B<sub>ij</sub></td><td>mp×nq, block A<sub>ij</sub>B</td></tr>
+<tr><td>idea</td><td>interactions, rank ≤1</td><td>gating/mask/dropout</td><td>structured blocks</td></tr></table>
+<p><b>Kronecker</b>: C<sub>(i−1)p+α,(j−1)q+β</sub>=A<sub>ij</sub>B<sub>αβ</sub>. (A⊗B)<sup>⊤</sup>=A<sup>⊤</sup>⊗B<sup>⊤</sup>; mixed product (A⊗B)(C⊗D)=(AC)⊗(BD); (A⊗B)<sup>−1</sup>=A<sup>−1</sup>⊗B<sup>−1</sup>; rank(A⊗B)=rank A·rank B; eig(A⊗B)=λ<sub>i</sub>μ<sub>j</sub>; tr(A⊗B)=trA·trB; det(A⊗B)=det(A)<sup>p</sup>det(B)<sup>m</sup> (A m×m, B p×p). <b>vec(AXB<sup>⊤</sup>)=(B⊗A)vec(X)</b> (column-stack vec). W≈A⊗B: params mnpq→mn+pq (32⁴=1,048,576→2048).</p>
+<p><b>Contraction</b>: sum over matched axis; order(Z)=M+N−2. Dot x<sub>i</sub>y<sub>i</sub>, matmul C<sub>ik</sub>=A<sub>ij</sub>B<sub>jk</sub>, trace A<sub>ii</sub>, quad form x<sub>i</sub>A<sub>ij</sub>x<sub>j</sub>, outer M<sub>ij</sub>=x<sub>i</sub>y<sub>j</sub>. <b>Einstein</b>: index repeated twice = summed (dummy); appearing once = free; all terms same free indices. Batch y<sub>bi</sub>=A<sub>bij</sub>x<sub>bj</sub> (b free, j summed). Attention S<sub>bhts</sub>=Q<sub>bhtd</sub>K<sub>bhsd</sub>/√D, O<sub>bhtd</sub>=P<sub>bhts</sub>V<sub>bhsd</sub>. Conv y<sub>opq</sub>=K<sub>ocuv</sub>x<sub>c,p+u,q+v</sub>. Graph h'<sub>i</sub>=A<sub>ij</sub>Wh<sub>j</sub>.</p>
+<p><b>Unfolding</b> X<sub>(n)</sub>∈R<sup>I<sub>n</sub>×∏<sub>m≠n</sub>I<sub>m</sub></sup>; 2×3×4 → X<sub>(1)</sub> 2×12, X<sub>(2)</sub> 3×8, X<sub>(3)</sub> 4×6. Mode-n product Y=X×<sub>n</sub>A ⇔ Y<sub>(n)</sub>=AX<sub>(n)</sub>. Multilinear: linear in each arg (x<sup>⊤</sup>Ay bilinear).</p>
+<p><b>Norms</b>: ‖x‖<sub>1</sub>=Σ|x<sub>i</sub>|, ‖x‖<sub>2</sub>=√Σx<sub>i</sub>², ‖x‖<sub>∞</sub>=max|x<sub>i</sub>|; ‖A‖<sub>F</sub>=√ΣA<sub>ij</sub>²=√tr(A<sup>⊤</sup>A)=√Σσ<sub>i</sub>²; ‖A‖<sub>2</sub>=σ<sub>max</sub>; nuclear ‖A‖<sub>*</sub>=Σσ<sub>i</sub>. Frobenius inner ⟨W,X⟩<sub>F</sub>=ΣW<sub>ij</sub>X<sub>ij</sub>=tr(W<sup>⊤</sup>X).</p>
+<p><b>Autodiff</b>: forward mode cost ∝ #inputs; <b>reverse mode</b> (backprop) cost ∝ #outputs → 1 scalar loss ⇒ all grads in ≈1 backward pass (≈2–3× forward cost), needs stored activations (memory).</p>
+
+<h1>GEOMETRY / LINEAR ALGEBRA</h1>
+<p>⟨x,y⟩=x<sup>⊤</sup>y=‖x‖‖y‖cosθ. cos-sim=x<sup>⊤</sup>y/(‖x‖‖y‖) ∈[−1,1] (scale-invariant). d(x,y)=‖x−y‖<sub>2</sub>; ‖x−y‖²=‖x‖²+‖y‖²−2x<sup>⊤</sup>y (unit vectors: =2−2cos). Orthogonal ⟺ ⟨x,y⟩=0. Orthonormal: Q<sup>⊤</sup>Q=I ⇒ ‖Qx‖=‖x‖.</p>
+<p><b>Projection</b> on line u: proj=(x<sup>⊤</sup>u/u<sup>⊤</sup>u)u; residual x−proj ⟂ u. On subspace (orthonormal Q): x̂=QQ<sup>⊤</sup>x; general A: P=A(A<sup>⊤</sup>A)<sup>−1</sup>A<sup>⊤</sup>. P²=P, P<sup>⊤</sup>=P, eig∈{0,1}. Least squares w=(X<sup>⊤</sup>X)<sup>−1</sup>X<sup>⊤</sup>y.</p>
+<p><b>Eigen</b>: Av=λv, det(A−λI)=0; Σλ=tr A, ∏λ=det A. 2×2: λ²−(trA)λ+detA=0. A<sup>t</sup>v=λ<sup>t</sup>v: |λ|&gt;1 explode, &lt;1 vanish (RNN/gradients). Symmetric ⇒ real λ, orthogonal eigvecs, A=QΛQ<sup>⊤</sup>. PSD ⟺ λ≥0. Covariance C=X<sup>⊤</sup>X/N (centred) → PCA dirs = top eigvecs, variance=λ.</p>
+<p><b>SVD</b> A=UΣV<sup>⊤</sup> (U m×m, Σ m×n, V n×n orthogonal); σ<sub>i</sub>=√eig(A<sup>⊤</sup>A); V=eigvecs A<sup>⊤</sup>A, U=eigvecs AA<sup>⊤</sup>; u<sub>i</sub>=Av<sub>i</sub>/σ<sub>i</sub>. rank = #nonzero σ. <b>Eckart–Young</b>: best rank-k A<sub>k</sub>=Σ<sub>i≤k</sub>σ<sub>i</sub>u<sub>i</sub>v<sub>i</sub><sup>⊤</sup>; ‖A−A<sub>k</sub>‖<sub>F</sub>²=Σ<sub>i&gt;k</sub>σ<sub>i</sub>², ‖A−A<sub>k</sub>‖<sub>2</sub>=σ<sub>k+1</sub>. Low-rank params k(m+n) vs mn (→LoRA).</p>
+
+<h1>GROUPS &amp; EQUIVARIANCE</h1>
+<p><b>Group</b> (G,·): closure, associativity, identity e, inverses. Subgroup H⊆G closed under ·,inverse; |H| divides |G| (Lagrange). Generators: every element = product of generators.</p>
+<table><tr><th>Group</th><th>order</th><th>what</th></tr>
+<tr><td>Cyclic C<sub>n</sub>=⟨r⟩</td><td>n</td><td>rotations by 360°/n, r<sup>n</sup>=e (C<sub>4</sub>: 90°)</td></tr>
+<tr><td>Dihedral D<sub>n</sub>=⟨r,s⟩</td><td>2n</td><td>n rot + n reflections; s²=e, srs=r<sup>−1</sup>; D<sub>4</sub> (square)=8</td></tr>
+<tr><td>Permutation S<sub>n</sub></td><td>n!</td><td>reorder n objects (graph nodes, set elems)</td></tr>
+<tr><td>Translations Z²</td><td>∞</td><td>shifts of grid (CNN)</td></tr></table>
+<p><b>Action</b> g·x with e·x=x, (gh)·x=g·(h·x). <b>Orbit</b> Gx={g·x}; <b>Stabiliser</b> G<sub>x</sub>={g: g·x=x} (subgroup). <b>Orbit–stabiliser</b>: |G|=|Gx|·|G<sub>x</sub>|.</p>
+<div class="box"><b>Invariant</b>: f(g·x)=f(x) (classification label). <b>Equivariant</b>: f(g·x)=g·f(x) (feature maps, segmentation). Composition of equivariant layers is equivariant; equivariant + invariant pooling ⇒ invariant. Pointwise nonlinearity (ReLU) preserves translation/permutation equivariance.</div>
+<p><b>Group conv</b> (Cohen–Welling): (f⋆ψ)(g)=Σ<sub>h</sub>f(h)ψ(g<sup>−1</sup>h); lifting layer Z²→ Z²⋊C<sub>4</sub> (p4) output gets extra orientation axis of size |C<sub>4</sub>|=4 (p4m: 8). Rotate input ⇒ output rotates spatially AND cyclically shifts orientation channels. Pool over group axis ⇒ rotation invariance. Steerable filters: rotated filter = linear combo of fixed basis. Permutation-equivariant layer (DeepSets): f(X)=λX+γ(11<sup>⊤</sup>/n)X; invariant: ρ(Σφ(x<sub>i</sub>)).</p>
+
+<h1>LEARNING = PARAMETER SEARCH</h1>
+<p>data → model f<sub>θ</sub> → loss L(θ) → search rule → θ*. <b>Grid search</b>: evaluate L at every candidate, take argmin (show a table!). Refine grid near best; coordinate search (1 param at a time); local search (try ±δ, shrink δ).</p>
+<p>Best constant under MSE = <b>mean</b>; under MAE = <b>median</b>. y=wx LS: w=Σxy/Σx². Threshold classifier: count errors per t. Nearest prototype: μ<sub>k</sub>=class mean, assign to min ‖x−μ<sub>k</sub>‖².</p>
+<p><b>Perceptron</b> (y∈{±1}): ŷ=sign(⟨W,X⟩) (s≤0 → −1); if wrong W←W+yX (else unchanged). Process in order, start W=0. <i>Quiz0: answer −4.</i></p>
+<p><b>Inductive bias</b>: preference among models fitting data (simpler, small-norm, smooth, max-margin, validation). Over-fit: L<sub>train</sub>≈0 but test bad. Generalisation is the goal.</p>
+
+<h1>1. NEURON / MLP</h1>
+<p>z=w<sup>⊤</sup>x+b (affine; linear needs f(0)=0), y=σ(z). Boundary w<sup>⊤</sup>x+b=0: line(2D)/plane/hyperplane; <b>w ⟂ boundary</b>, b shifts it; distance of x to plane =|w<sup>⊤</sup>x+b|/‖w‖.</p>
+<p>AND: H(x<sub>1</sub>+x<sub>2</sub>−1.5); OR: H(x<sub>1</sub>+x<sub>2</sub>−0.5); NAND: H(−x<sub>1</sub>−x<sub>2</sub>+1.5); NOT: H(−x+0.5).</p>
+<div class="box"><b>XOR impossible (proof)</b>: (0,0)→0: b≤0 (b&lt;0 if strict&gt;); (1,0)→1: w<sub>1</sub>+b&gt;0; (0,1)→1: w<sub>2</sub>+b&gt;0; (1,1)→0: w<sub>1</sub>+w<sub>2</sub>+b≤0. Add middle two: w<sub>1</sub>+w<sub>2</sub>+2b&gt;0 ⇒ w<sub>1</sub>+w<sub>2</sub>+b &gt; −b ≥ 0. Contradiction.<br><b>XOR net</b>: h<sub>1</sub>=OR, h<sub>2</sub>=AND, y=H(h<sub>1</sub>−2h<sub>2</sub>−0.5). ReLU version: h<sub>1</sub>=ReLU(x<sub>1</sub>+x<sub>2</sub>), h<sub>2</sub>=ReLU(x<sub>1</sub>+x<sub>2</sub>−1), y=1{h<sub>1</sub>−2h<sub>2</sub>&gt;0}: (0,0)→(0,0)→0; (1,0),(0,1)→(1,0)→1; (1,1)→(2,1)→0 ✓.</div>
+<div class="box"><b>Affine collapse</b>: W<sub>2</sub>(W<sub>1</sub>x+b<sub>1</sub>)+b<sub>2</sub>=(W<sub>2</sub>W<sub>1</sub>)x+(W<sub>2</sub>b<sub>1</sub>+b<sub>2</sub>)=Ax+c; induction for L layers: A=W<sub>L</sub>…W<sub>1</sub>, c=Σ<sub>ℓ</sub>W<sub>L</sub>…W<sub>ℓ+1</sub>b<sub>ℓ</sub>. Still one hyperplane ⇒ can't do XOR. Need nonlinearity.</div>
+<p><b>Params</b> d<sub>0</sub>→d<sub>1</sub>→…: Σ(d<sub>ℓ−1</sub>d<sub>ℓ</sub>+d<sub>ℓ</sub>). 2→3→1 = 6+3+3+1=13. Depth = # affine layers (state convention!). Width = neurons/layer.</p>
+<p>|x|=ReLU(x)+ReLU(−x); |x<sub>1</sub>−x<sub>2</sub>|=ReLU(x<sub>1</sub>−x<sub>2</sub>)+ReLU(x<sub>2</sub>−x<sub>1</sub>); tent=ReLU(x)−2ReLU(x−1)+ReLU(x−2); max(a,b)=b+ReLU(a−b). Each ReLU adds one kink; depth composes → #linear pieces grows exponentially with depth.</p>
+<p><b>UAT</b> (Cybenko/Hornik/Leshno): σ continuous non-polynomial ⇒ 1-hidden-layer nets Σα<sub>j</sub>σ(w<sub>j</sub><sup>⊤</sup>x+b<sub>j</sub>)+c dense in C(K), K compact: ∀ε ∃ finite m, sup|f−f̂|&lt;ε. Does NOT guarantee: small width, trainability by GD, generalisation, efficiency. "Can represent ≠ can learn."</p>
+
+<h1>ACTIVATIONS</h1>
+<table><tr><th>f</th><th>formula</th><th>f′</th><th>range</th></tr>
+<tr><td>sigmoid σ</td><td>1/(1+e<sup>−z</sup>)</td><td>σ(1−σ) ≤¼</td><td>(0,1)</td></tr>
+<tr><td>tanh</td><td>(e<sup>z</sup>−e<sup>−z</sup>)/(e<sup>z</sup>+e<sup>−z</sup>)=2σ(2z)−1</td><td>1−tanh² ≤1</td><td>(−1,1), 0-centred, odd</td></tr>
+<tr><td>ReLU</td><td>max(0,z)</td><td>1{z&gt;0} (0 at 0)</td><td>[0,∞), dead units</td></tr>
+<tr><td>Leaky</td><td>z (z≥0), αz (z&lt;0)</td><td>1 or α</td><td>R</td></tr>
+<tr><td>GELU</td><td>zΦ(z)≈0.5z(1+tanh(√(2/π)(z+0.044715z³)))</td><td>Φ+zφ</td><td>≈[−0.17,∞)</td></tr>
+<tr><td>softmax</td><td>e<sup>z<sub>i</sub></sup>/Σe<sup>z<sub>j</sub></sup></td><td>p<sub>i</sub>(δ<sub>ij</sub>−p<sub>j</sub>)</td><td>simplex</td></tr></table>
+<p>σ(0)=.5, σ(1)=.731, σ(2)=.881, σ(−1)=.269, σ(−2)=.119, σ(3)=.953, σ(−x)=1−σ(x). tanh(1)=.762, tanh(0.5)=.462. Φ(1)=.8413, GELU(1)=.841, GELU(−1)=−.159. e=2.718, e²=7.389, e³=20.09, e<sup>−1</sup>=.368. ln2=.693, ln3=1.099, ln.9=−.105, ln.8=−.223, ln.7=−.357, ln.6=−.511, ln.5=−.693, ln.2=−1.609, ln.1=−2.303.</p>
+<p>Bounded: σ, tanh. Zero grad for all z&lt;0: ReLU. Odd: tanh. Saturating (vanish): σ, tanh.</p>
+
+<h1>LOSSES (= negative log-likelihood)</h1>
+<p><b>MSE</b>=(1/N)Σ(ŷ−y)² ⇐ Gaussian noise MLE. MAE ⇐ Laplace (robust). Quiz/MTE often use ½(ŷ−y)² ⇒ ∂L/∂ŷ=ŷ−y; with (ŷ−y)² ⇒ 2(ŷ−y). <b>CHECK WHICH!</b></p>
+<p><b>BCE</b>=−[y ln p+(1−y)ln(1−p)] ⇐ Bernoulli p<sup>y</sup>(1−p)<sup>1−y</sup>. y=1→−ln p.</p>
+<p><b>CE</b>=−Σy<sub>k</sub>ln p<sub>k</sub>=−ln p<sub>true</sub>=−z<sub>true</sub>+log Σe<sup>z<sub>j</sub></sup> (log-sum-exp) ⇐ categorical MLE. Batch: average. Uniform K-class: ln K.</p>
+<table><tr><th>task</th><th>output</th><th>loss</th></tr>
+<tr><td>regression</td><td>linear</td><td>MSE</td></tr>
+<tr><td>binary</td><td>1 sigmoid</td><td>BCE</td></tr>
+<tr><td>multi-class (exactly 1 of K)</td><td>K softmax</td><td>CE</td></tr>
+<tr><td>multi-label (any subset)</td><td>K independent sigmoids</td><td>Σ BCE</td></tr></table>
+<p>Softmax wrong for multi-label: forces Σp=1 so labels <i>compete</i>; car+pedestrian both present can't both get p≈1.</p>
+<div class="box"><b>Shift invariance</b>: softmax(z+c1)<sub>i</sub>=e<sup>c</sup>e<sup>z<sub>i</sub></sup>/(e<sup>c</sup>Σe<sup>z<sub>j</sub></sup>)=softmax(z)<sub>i</sub>. Only differences matter: p<sub>i</sub>/p<sub>j</sub>=e<sup>z<sub>i</sub>−z<sub>j</sub></sup>. Stable impl: subtract max z. NOT scale-invariant: softmax(cz)≠softmax(z) (temperature). 2-class softmax = σ(z<sub>1</sub>−z<sub>2</sub>).<br>MTE: z=(0,ln2,ln4) ⇒ e<sup>z</sup>=(1,2,4), p=(1/7,2/7,4/7); class 2 ⇒ L=ln(7/2)=1.253.</div>
+
+<h1>BACKPROP (chain rule on graph)</h1>
+<p>Forward: compute &amp; store all z,h,ŷ,L. Backward: <b>upstream grad × local grad</b>. Multiply along a path; <b>add across paths</b> (branching/reuse). Grad shape = param shape.</p>
+<table><tr><th>node</th><th>local derivative</th></tr>
+<tr><td>x+y</td><td>1, 1 (copies grad)</td></tr><tr><td>xy</td><td>y, x (swaps)</td></tr><tr><td>x²</td><td>2x</td></tr><tr><td>e<sup>x</sup>, ln x</td><td>e<sup>x</sup>, 1/x</td></tr><tr><td>max(x,y)</td><td>routes to larger</td></tr><tr><td>Wx</td><td>∂/∂x=W<sup>⊤</sup>g, ∂/∂W=g x<sup>⊤</sup></td></tr></table>
+<div class="box"><b>MLP recipe</b> z<sup>(1)</sup>=W<sup>(1)</sup>x+b<sup>(1)</sup>, h=φ(z<sup>(1)</sup>), z<sup>(2)</sup>=W<sup>(2)</sup>h+b<sup>(2)</sup>:<br>
+δ<sup>(2)</sup>=∂L/∂z<sup>(2)</sup> = <b>p−y</b> (sigmoid+BCE, softmax+CE) or ŷ−y (linear+½MSE)<br>
+∇W<sup>(2)</sup>=δ<sup>(2)</sup>h<sup>⊤</sup>, ∇b<sup>(2)</sup>=δ<sup>(2)</sup><br>
+∂L/∂h=(W<sup>(2)</sup>)<sup>⊤</sup>δ<sup>(2)</sup>; δ<sup>(1)</sup>=(W<sup>(2)</sup>)<sup>⊤</sup>δ<sup>(2)</sup> ⊙ φ′(z<sup>(1)</sup>)<br>
+∇W<sup>(1)</sup>=δ<sup>(1)</sup>x<sup>⊤</sup> (outer product), ∇b<sup>(1)</sup>=δ<sup>(1)</sup><br>
+GD: θ←θ−η∇θ. Weight grad = (error at receiving neuron)×(input on that weight).</div>
+<p><b>Sigmoid+BCE</b>: ∂L/∂p=−y/p+(1−y)/(1−p); ×p(1−p) ⇒ ∂L/∂s=p−y. <b>Softmax+CE</b>: ∂L/∂z=p−y (one-hot). Dead ReLU (z&lt;0) ⇒ all upstream grads of that neuron = 0 (but output weight grad = δ·h = 0 too since h=0).</p>
+<div class="box"><b>MTE Q3 worked</b>: x=(1,2), W<sup>(1)</sup>=[[1,0],[−1,2]], b<sup>(1)</sup>=(0,−1), w<sup>(2)</sup>=(1,−1), c=1, y=1. z<sup>(1)</sup>=(1,2), h=(1,2), s=0, p=.5, L=ln2=.693. ∂L/∂s=−.5; ∇w<sup>(2)</sup>=(−.5,−1); ∂c=−.5; ∂L/∂h=(−.5,.5); δ<sup>(1)</sup>=(−.5,.5); ∇W<sup>(1)</sup>=[[−.5,−1],[.5,1]]; ∇b<sup>(1)</sup>=(−.5,.5). η=.1: W=[[1.05,.1],[−1.05,1.9]], b=(.05,−1.05), w<sup>(2)</sup>=(1.05,−.9), c=1.05.</div>
+
+<h1>OPTIMISATION</h1>
+<p><b>GD</b> θ←θ−η∇L. <b>SGD</b>: 1 sample; <b>mini-batch</b>: B samples, unbiased noisy estimate. Epoch = 1 pass; iters/epoch=⌈N/B⌉.</p>
+<p><b>Momentum</b>: v←βv+∇L (or (1−β)), θ←θ−ηv (β≈0.9) — damps oscillation, effective lr η/(1−β). Nesterov: grad at θ−ηβv.</p>
+<p><b>AdaGrad</b>: G←G+g², θ←θ−ηg/(√G+ε) (lr decays). <b>RMSProp</b>: s←ρs+(1−ρ)g², θ←θ−ηg/(√s+ε) (ρ≈.9/.99).</p>
+<div class="box"><b>Adam</b>: m←β<sub>1</sub>m+(1−β<sub>1</sub>)g; v←β<sub>2</sub>v+(1−β<sub>2</sub>)g²; m̂=m/(1−β<sub>1</sub><sup>t</sup>), v̂=v/(1−β<sub>2</sub><sup>t</sup>); θ←θ−η m̂/(√v̂+ε). β<sub>1</sub>=.9, β<sub>2</sub>=.999, ε=1e−8. Step 1: m̂=g, v̂=g² ⇒ step ≈ η·sign(g). <b>AdamW</b>: decoupled decay θ←θ−η(m̂/(√v̂+ε)+λθ) (≠ L2 in loss for Adam).</div>
+<p><b>LR schedules</b>: step decay η<sub>0</sub>γ<sup>⌊t/s⌋</sup>; exp η<sub>0</sub>e<sup>−kt</sup>; cosine η<sub>min</sub>+½(η<sub>max</sub>−η<sub>min</sub>)(1+cos(πt/T)); linear warm-up then decay (Transformers); 1/√t.</p>
+<p><b>Grad clipping</b> by norm: if ‖g‖&gt;τ, g←τg/‖g‖ (keeps direction) — for exploding grads (RNNs). By value: clip each to [−τ,τ].</p>
+<p>Too large η → diverge/oscillate; too small → slow. Quadratic ½λθ²: converges iff 0&lt;η&lt;2/λ<sub>max</sub>.</p>
+
+<h1>TRAINING &amp; GENERALISATION</h1>
+<p><b>Vanishing/exploding</b>: ∂y/∂x=∏J<sub>ℓ</sub>, ‖J‖≤∏‖J<sub>ℓ</sub>‖ ≈α<sup>L</sup>. σ′≤¼ ⇒ ¼<sup>L</sup>. Fixes: ReLU, good init, BN/LN, residuals, clipping, LSTM gates.</p>
+<p><b>Init</b>: never all-equal (symmetry: identical neurons stay identical). <b>Xavier</b> Var(W)=2/(n<sub>in</sub>+n<sub>out</sub>) (tanh/σ; uniform ±√(6/(n<sub>in</sub>+n<sub>out</sub>))). <b>He</b> Var=2/n<sub>in</sub> (ReLU). Conv fan-in n<sub>in</sub>=C<sub>in</sub>K<sub>h</sub>K<sub>w</sub>.</p>
+<p><b>BatchNorm</b>: per feature/channel over batch (+H,W): x̂=(x−μ<sub>B</sub>)/√(σ<sub>B</sub>²+ε), y=γx̂+β; 2C learnable (+2C running stats); test uses running mean/var. <b>LayerNorm</b>: per sample over features (no batch dep., RNN/Transformer). Params 2d.</p>
+<p><b>Dropout</b>: keep prob q (drop p): train h̃=m⊙h/q, m~Bern(q) (inverted); test: identity. Ensemble effect. <b>Weight decay/L2</b>: L+½λ‖w‖² ⇒ w←(1−ηλ)w−η∇L. L1 → sparsity. <b>Early stopping</b>: stop when val loss ↑, keep best. <b>Augmentation</b>: label-preserving T(x) (train only!).</p>
+<p><b>Bias–variance</b>: E[(y−f̂)²]=Bias²+Var+σ²<sub>noise</sub>. High bias = underfit (train &amp; val high) → bigger model; high variance = overfit (train low, val high) → data/regularise. <b>Split</b>: train (fit) / val (tune hyper-params, early stop) / test (once, final). e.g. 70/15/15.</p>
+
+<h1>PAST-PAPER WORKED ANSWERS</h1>
+<div class="box"><b>Quiz1 Q2</b> x=(1,2), w=(1,−1), b=2, v=2, c=−2, y=1, sigmoid+BCE: z=1, h=1, s=0, p=.5, L=ln2=.693. ∂L/∂s=p−y=−.5; ∂v=−.5·h=−.5; ∂c=−.5; ∂L/∂h=−.5·v=−1; ∂L/∂z=−1 (z&gt;0); ∇w=−1·x=(−1,−2); ∂b=−1. η=.1: w=(1.1,−.8), b=2.1, v=2.05, c=−1.95.</div>
+<div class="box"><b>MTE2 Q2</b> z=w<sub>1</sub>x<sub>1</sub>+w<sub>2</sub>x<sub>2</sub>+b, h=ReLU, ŷ=vh+c, L=½(ŷ−y)²; x=(1,2), w=(2,−1), b=1, v=2, c=−1, y=3: z=1,h=1,ŷ=1,L=2. ∂L/∂ŷ=−2; ∂v=−2, ∂c=−2; ∂h=−4; ∂z=−4; ∂w<sub>1</sub>=−4, ∂w<sub>2</sub>=−8, ∂b=−4. η=.1 → w=(2.4,−.2), b=1.4, v=2.2, c=−.8.</div>
+<div class="box"><b>MTE2 Q1</b> 2-class softmax net: x=(1,−1), W<sup>(1)</sup>=[[1,−1],[−1,2]], b<sup>(1)</sup>=(0,1) → z<sup>(1)</sup>=(2,−2), h=(2,0); W<sup>(2)</sup>=[[1,0],[0,−1]] → z<sup>(2)</sup>=(2,0), p=(e²,1)/(e²+1); y=class2 ⇒ L=ln(e²+1)=2.127. Identity act ⇒ A=W<sup>(2)</sup>W<sup>(1)</sup>, c=W<sup>(2)</sup>b<sup>(1)</sup>+b<sup>(2)</sup>.</div>
+<div class="box"><b>Conv (MTE2 Q3)</b> 4×4 X, K=[[1,−1],[0,1]], S1 P0 → 3×3; Z<sub>11</sub>=Σ patch⊙K. 1 kernel+bias = 5 params; 6 kernels = 30 params, out 3×3×6 (HWC) / 6×3×3 (CHW).</div>
+<div class="box"><b>Quiz0 Q1</b> f=ax²+b grid a∈{.8,1,1.2}, b∈{.2,.4,.6}: x²=(1,0,1,4) ⇒ preds (a+b, b, a+b, 4a+b). Best (1.0,0.4) L=.0425 ⇒ 100a+10b=104.</div>
+<div class="box"><b>Attention 2-token</b>: S=[[1,0],[0,0]], V=(2,4) ⇒ A=[[.731,.269],[.5,.5]], Z=(2.538, 3). <b>SE</b>: z=GAP; s=σ(W<sub>2</sub>ReLU(W<sub>1</sub>z)); scale channel. <b>BAM</b>: F(1+σ(m<sub>c</sub>+m<sub>s</sub>)): F=2, logit 1 → 2(1.731)=3.462.</div>
+<p><b>2×2 SVD/eig quick</b>: A=[[a,b],[b,d]] sym: λ=(a+d)/2 ± √(((a−d)/2)²+b²). [[2,1],[1,2]]: λ=3 (1,1)/√2, λ=1 (1,−1)/√2.</p>
+<p><b>Shape recipes</b>: Q,K,V T×d<sub>k</sub>; QK<sup>⊤</sup> T×T; W<sup>O</sup> (h·d<sub>v</sub>)×d. Conv W: C<sub>out</sub>×C<sub>in</sub>×K<sub>h</sub>×K<sub>w</sub>. RNN W<sub>h</sub> d<sub>h</sub>×d<sub>h</sub>. GCN W d<sub>in</sub>×d<sub>out</sub>. Embedding V×d. LoRA B d×r, A r×k.</p>
+</div>
+
+<!-- ======================= PAGE 2 (BACK) ======================= -->
+<div class="page">
+<div class="hdr">CS743 DEEP LEARNING — FORMULA SHEET (BACK): CNNs · Architectures · Attention modules · RNN · Transformers · LLMs · RAG/Agents · Metrics · GNNs</div>
+
+<h1>2. CONVOLUTION</h1>
+<p><b>Cross-corr (DL "conv", no flip)</b>: Y[i,j]=Σ<sub>u,v</sub>K[u,v]X[i+u,j+v]+b. <b>True conv</b>: flip kernel 180° (1D: x[t−k]); same iff kernel symmetric (180°-rotation-symmetric). Learnable kernels ⇒ flip irrelevant.</p>
+<div class="box"><b>Output size</b>: H<sub>out</sub>=⌊(H+2P−D(K−1)−1)/S⌋+1 = ⌊(H+2P−K)/S⌋+1 (D=1). Valid: H−K+1. Same (S=1, odd K): P=(K−1)/2. 32,K5,P2,S1→32; S2→16; 28,K3,P0→26; 227,K11,S4→55; 64,K3,P1,S2→32.<br>
+<b>Params</b> = C<sub>out</sub>(C<sub>in</sub>K<sub>h</sub>K<sub>w</sub>+1). 3→16, 5×5: 16·75+16=1216. <b>Output</b> C<sub>out</sub>×H<sub>out</sub>×W<sub>out</sub>. <b>MACs</b>=H<sub>out</sub>W<sub>out</sub>C<sub>out</sub>C<sub>in</sub>K<sub>h</sub>K<sub>w</sub>. FC: C<sub>out</sub>(C<sub>in</sub>HW+1) ⇒ ratio ≈HW/K². Filter depth = C<sub>in</sub> always; 1 filter → 1 map.</div>
+<p><b>Receptive field</b>: r<sub>ℓ</sub>=r<sub>ℓ−1</sub>+(K<sub>ℓ</sub>−1)·j<sub>ℓ−1</sub>, jump j<sub>ℓ</sub>=j<sub>ℓ−1</sub>S<sub>ℓ</sub> (r<sub>0</sub>=1,j<sub>0</sub>=1). n stacked 3×3 (S=1): 2n+1 (3,5,7). <b>Dilation</b> r: K<sub>eff</sub>=K+(K−1)(r−1) (3,r2→5; r3→7), same params.</p>
+<p><b>Pooling</b> (no params): max (grad→argmax only), avg (grad/K² each), GAP (C×H×W→C). Max 2×2 s2: 4×4→2×2. Overlapping pool (AlexNet 3×3 s2).</p>
+<p><b>1×1 conv</b>: channel mixing per pixel, params C<sub>in</sub>C<sub>out</sub>(+C<sub>out</sub>). <b>Grouped</b> (g groups): params K²C<sub>in</sub>C<sub>out</sub>/g. <b>Depthwise</b>: K²C<sub>in</sub> (g=C<sub>in</sub>, no mixing). <b>Depthwise-separable</b>: K²M+MN vs K²MN; ratio 1/N+1/K² (K=3,M=32,N=64: 18432 vs 2336, ≈7.9×). Spatially separable: K=uv<sup>⊤</sup> → k×1 then 1×k (2k vs k²).</p>
+<p><b>Transposed conv</b>: H<sub>out</sub>=(H−1)S−2P+K (+output_padding); each input scales K and overlap-adds (vec form A<sup>⊤</sup>). Upsample (nearest/bilinear)+conv = fixed alternative. Conv as matrix: vec(Y)=A vec(X), A sparse Toeplitz (im2col). Deformable: learned offsets Δ.</p>
+<p>1D conv (audio/text, kernel K, len L→L−K+1), 2D (images), 3D (video/volumes: K<sub>t</sub>K<sub>h</sub>K<sub>w</sub>C<sub>in</sub>C<sub>out</sub>).</p>
+
+<h1>EQUIVARIANCE IN CNNs</h1>
+<p>(T<sub>Δ</sub>X)[p]=X[p−Δ]. Proof: C(T<sub>Δ</sub>X)[p]=ΣK[u]X[p+u−Δ]=C(X)[p−Δ]=T<sub>Δ</sub>C(X)[p]. Exact on infinite Z² / circular padding. <b>Breaks</b>: borders (valid shrinks; zero pad injects zeros), <b>stride/pooling</b> (only shifts multiple of S preserved; aliasing — 1-px shift ≠ 1 step), cropping. Fix: anti-aliasing = blur (low-pass) before subsample (BlurPool). Invariance: equivariant features + GAP/global max (exact under circular shift). Conv NOT rotation/scale equivariant (→ group conv, steerable, augmentation). Bias channel-wise keeps equivariance.</p>
+<p><b>Local connectivity</b> (each output sees K×K patch) + <b>weight sharing</b> (same K everywhere) ⇒ few params, translation equivariance; FC: separate weight per input-output pair, no spatial prior.</p>
+
+<h1>ARCHITECTURES</h1>
+<table><tr><th>net</th><th>key idea</th><th>params</th></tr>
+<tr><td>LeNet-5 '98</td><td>32²×1→C1 28²×6→S2 14²×6→C3 10²×16→S4 5²×16→C5 120→84→10; trainable subsample, RBF out (Σ(h−c)²)</td><td>~60K</td></tr>
+<tr><td>AlexNet '12</td><td>ReLU, GPU, dropout, aug, overlap pool; 227→55×55×96 (11×11,s4: 34,944 params)→pool 27</td><td>~61M</td></tr>
+<tr><td>VGG-16 '14</td><td>only 3×3; 2×3×3 = 5×5 RF, 3 = 7×7; 224→7×7×512=25088 → FC4096 (102.76M!)</td><td>~138M</td></tr>
+<tr><td>ResNet '15</td><td>y=x+F(x); ∂y/∂x=I+∂F/∂x; solves <b>degradation</b>; 1×1 stride-2 projection W<sub>s</sub>x when shapes change; ResNet-18 = 1+2·(2+2+2+2)+1</td><td>~11.7M</td></tr>
+<tr><td>MobileNetV1 '17</td><td>depthwise-separable; width α (cost∝α²), resolution ρ (∝ρ²)</td><td>~4.2M</td></tr></table>
+<p>Two 3×3 (C→C) = 18C² vs one 5×5 = 25C² (28% fewer) + extra ReLU. Bottleneck block 1×1↓,3×3,1×1↑. GAP replaces big FC heads.</p>
+<p><b>Transfer learning</b>: freeze backbone, new head (feature extraction, small data) → unfreeze late layers, small lr 1e−4/1e−5 (fine-tune). Early layers generic (edges), late task-specific.</p>
+
+<h1>ATTENTION MODULES (CNN)</h1>
+<div class="box"><b>SE</b>: z<sub>c</sub>=GAP(U<sub>c</sub>); s=σ(W<sub>2</sub>ReLU(W<sub>1</sub>z)), W<sub>1</sub>∈R<sup>C/r×C</sup>; Ũ<sub>c</sub>=s<sub>c</sub>U<sub>c</sub>. params 2C²/r (64,16→512). Channel only, avg only.<br>
+<b>CBAM</b> (sequential, channel→spatial): M<sub>c</sub>(F)=σ(MLP(AvgPool<sub>HW</sub>F)+MLP(MaxPool<sub>HW</sub>F)) ∈C×1×1, <b>shared MLP</b> W<sub>1</sub>ReLU(W<sub>0</sub>·); F′=M<sub>c</sub>⊙F. M<sub>s</sub>(F′)=σ(f<sup>7×7</sup>([AvgPool<sub>c</sub>F′; MaxPool<sub>c</sub>F′])) ∈1×H×W (2-ch input, pad 3); F″=M<sub>s</sub>⊙F′. Params 2C²/r+2·49 (64,16: 610). Shapes: F C×H×W, M<sub>c</sub> C×1×1, F′ C×H×W, M<sub>s</sub> 1×H×W, F″ C×H×W.<br>
+<b>BAM</b> (parallel): M=σ(m<sub>c</sub>+m<sub>s</sub>), F<sub>BAM</sub>=F⊙(1+M) (gate ∈(1,2)); spatial: 1×1→2 dilated 3×3→1×1; placed at bottlenecks.</div>
+<div class="warn"><b>CBAM reasoning (Quiz 2)</b>: permute spatial positions (swap columns) ⇒ avg/max pooling over H,W unchanged ⇒ M<sub>c</sub> unchanged (pooling permutation-invariant). Spatial conv with off-centre tap (e.g. K<sub>max</sub>(4,3) reads (i,j−1)) is NOT symmetric under column swap + zero padding brings 0 at column 1 ⇒ S̃≠swapped S ⇒ output NOT just column-swapped. Order: channel→spatial ≠ spatial→channel because maps are <i>recomputed from different inputs</i> (σ, max, MLP nonlinear); commutativity of ⊙ applies only to fixed maps. Paper: channel-first <b>empirically</b> better (not a theorem).</div>
+
+<h1>VISION TASKS · METRICS · XAI</h1>
+<p>Classification (label), localisation (1 box), detection (many boxes+labels), semantic seg (per-pixel label; encoder–decoder/U-Net/FPN, dilated/DeepLab).</p>
+<p>P=TP/(TP+FP), R=TP/(TP+FN), F1=2PR/(P+R), Acc=(TP+TN)/all (misleading under imbalance). Specificity TN/(TN+FP). <b>IoU</b>=|A∩B|/|A∪B| (box: overlap area/(A<sub>1</sub>+A<sub>2</sub>−overlap)); TP if IoU≥0.5. <b>AP</b>=area under P–R curve (per class; sort by confidence, cumulative P,R); <b>mAP</b>=mean over classes (COCO: also over IoU .5:.05:.95). Dice=2|A∩B|/(|A|+|B|). Macro-F1 = mean per-class F1; micro = pool counts.</p>
+<p><b>Saliency</b>: |∂y<sub>c</sub>/∂x|. <b>CAM</b> (needs GAP+FC): M<sub>c</sub>=Σ<sub>k</sub>w<sub>k</sub><sup>c</sup>A<sup>k</sup>. <b>Grad-CAM</b>: α<sub>k</sub><sup>c</sup>=(1/Z)Σ<sub>ij</sub>∂y<sup>c</sup>/∂A<sup>k</sup><sub>ij</sub>; L=ReLU(Σ<sub>k</sub>α<sub>k</sub><sup>c</sup>A<sup>k</sup>), upsample. Limits: coarse resolution, post-hoc ≠ faithful, sanity-check failures, gradient saturation, confirmation bias.</p>
+
+<h1>3. RNN / LSTM / GRU</h1>
+<p>h<sub>t</sub>=φ(W<sub>x</sub>x<sub>t</sub>+W<sub>h</sub>h<sub>t−1</sub>+b), y<sub>t</sub>=W<sub>y</sub>h<sub>t</sub>; params shared over time: d<sub>h</sub>d<sub>in</sub>+d<sub>h</sub>²+d<sub>h</sub>. Ex: h<sub>t</sub>=ReLU(.5h<sub>t−1</sub>+x<sub>t</sub>), x=(1,0,2): h=1, .5, 2.25.</p>
+<p><b>BPTT</b>: unroll; ∂L/∂W<sub>h</sub>=Σ<sub>t</sub>…; ∂h<sub>T</sub>/∂h<sub>1</sub>=∏<sub>t</sub>diag(φ′)W<sub>h</sub> ⇒ ~λ<sub>max</sub>(W<sub>h</sub>)<sup>T</sup>; .5⁶=.0156 vanish. Truncated BPTT; clipping for explode. Sequential ⇒ no parallelism over t.</p>
+<div class="box"><b>LSTM</b>: f=σ(W<sub>f</sub>[h<sub>t−1</sub>,x<sub>t</sub>]+b<sub>f</sub>), i=σ(·), o=σ(·), g=c̃=tanh(·); <b>c<sub>t</sub>=f⊙c<sub>t−1</sub>+i⊙c̃</b>, h<sub>t</sub>=o⊙tanh(c<sub>t</sub>). Additive cell path ⇒ ∂c<sub>t</sub>/∂c<sub>t−1</sub>=f (≈1 keeps grads). Params 4(d<sub>h</sub>(d<sub>h</sub>+d<sub>in</sub>)+d<sub>h</sub>).<br>
+<b>GRU</b>: z=σ(·) update, r=σ(·) reset, h̃=tanh(W[r⊙h<sub>t−1</sub>,x]); h<sub>t</sub>=(1−z)⊙h<sub>t−1</sub>+z⊙h̃. Params 3(…). No separate cell.</div>
+<p><b>Bi-RNN</b>: forward+backward states, concat [h→;h←] (needs full sequence; not for generation). <b>Echo state net</b>: random fixed reservoir W<sub>h</sub> (spectral radius &lt;1, echo-state property), train only linear readout (ridge). <b>Seq2seq</b>: encoder → context c → decoder; fixed-c bottleneck ⇒ attention. Teacher forcing in training. Tasks: many-to-one (classification), many-to-many.</p>
+
+<h1>ATTENTION</h1>
+<p>Context c=Σα<sub>j</sub>h<sub>j</sub>, α=softmax(scores), Σα=1, c ∈ [min,max] (convex combination). Ex α=(.1,.7,.2),h=(2,5,1)→3.9.</p>
+<p><b>Additive (Bahdanau)</b>: s=v<sup>⊤</sup>tanh(W<sub>q</sub>q+W<sub>k</sub>k) (params W<sub>q</sub>,W<sub>k</sub>,v; nonlinear; q,k can differ dims). <b>Multiplicative (Luong)</b>: s=q<sup>⊤</sup>Wk or q<sup>⊤</sup>k (dot, fast matmul). <b>Scaled dot</b>: q<sup>⊤</sup>k/√d<sub>k</sub> (Var(q·k)=d<sub>k</sub> for unit-var entries ⇒ keep softmax un-saturated).</p>
+<div class="box"><b>Attention(Q,K,V)=softmax(QK<sup>⊤</sup>/√d<sub>k</sub>)V</b>. Q=XW<sup>Q</sup>, K=XW<sup>K</sup>, V=XW<sup>V</sup>; X T×d, W d×d<sub>k</sub> ⇒ Q,K,V T×d<sub>k</sub>; S=QK<sup>⊤</sup> T×T (S<sub>ij</sub>= how much i attends to j); A=row-softmax (rows sum 1, columns need not); Z=AV T×d<sub>v</sub>. <b>Self</b>: Q,K,V from same X. <b>Cross</b>: Q from decoder, K,V from encoder (T<sub>q</sub>×T<sub>k</sub>). <b>Mask</b>: add −∞ before softmax (causal: j&gt;i; padding).<br>
+<b>MHA</b>: h heads, d<sub>k</sub>=d/h; head<sub>i</sub>=Attn(XW<sub>i</sub><sup>Q</sup>,XW<sub>i</sub><sup>K</sup>,XW<sub>i</sub><sup>V</sup>); out=Concat(heads)W<sup>O</sup> (d×d). Params 4d²(+4d). Cost O(T²d) time, O(T²) memory per head; RNN O(Td²) sequential.</div>
+<p>Unmasked self-attn (no PE) is <b>permutation-equivariant</b> ⇒ needs positions. Softmax of c·scores (c&gt;0) changes weights (sharper if c&gt;1) but keeps ordering.</p>
+
+<h1>TRANSFORMER</h1>
+<p>Input X=Embed(tokens)+PE (T×d). <b>Sinusoidal</b>: PE(p,2i)=sin(p/10000<sup>2i/d</sup>), PE(p,2i+1)=cos(…); PE(0)=(0,1,0,1…); PE(p+k) linear fn of PE(p). Learned PE; relative/RoPE (rotate q,k).</p>
+<p><b>Encoder layer</b> (post-norm, original): Y=LN(X+MHA(X)); Z=LN(Y+FFN(Y)). Pre-norm: X+MHA(LN(X)) (stabler, modern). <b>FFN</b>(x)=W<sub>2</sub>ReLU/GELU(W<sub>1</sub>x+b<sub>1</sub>)+b<sub>2</sub>, d→4d→d, params 8d²+5d; same per position. Attention mixes tokens; FFN mixes features. Layer params ≈12d² (+LN 4d). Base: N=6, d=512, h=8, d<sub>ff</sub>=2048.</p>
+<p><b>Decoder layer</b>: masked (causal) self-attn → cross-attn(enc) → FFN, each Add&amp;Norm. Output: linear d→V + softmax (often tied with embedding V×d).</p>
+<table><tr><th>type</th><th>attn</th><th>objective</th><th>e.g.</th></tr>
+<tr><td>encoder-only</td><td>bidirectional</td><td>MLM: mask 15% (80% [MASK],10% rand,10% keep)+NSP</td><td>BERT, RoBERTa</td></tr>
+<tr><td>decoder-only</td><td>causal</td><td>next-token −Σlog p(x<sub>t</sub>|x<sub>&lt;t</sub>)</td><td>GPT, Llama</td></tr>
+<tr><td>enc–dec</td><td>bi + causal + cross</td><td>seq2seq / span corruption</td><td>T5, BART</td></tr></table>
+<p><b>ViT</b>: image H×W split P×P patches ⇒ N=HW/P² tokens (224,16→196), flatten (P²C=768) → linear embed + [CLS] + learned PE → encoder → CLS head. Weak inductive bias ⇒ needs big data. CNN: local, equivariant, O(HW); ViT: global from layer 1, O(N²).</p>
+<p><b>Scaling</b>: L(N,D) power laws; Chinchilla ≈20 tokens/param; train FLOPs ≈6ND. Context window = max T (cost T²). Data quality, dedup (avoids memorisation), mixed precision, KV-cache, FlashAttention.</p>
+
+<h1>LLM GENERATION &amp; ADAPTATION</h1>
+<p><b>Greedy</b>: argmax each step. <b>Beam</b> (width k): keep top-k partial seqs by Σlog p (length-normalise). <b>Temperature</b>: p<sub>i</sub>∝e<sup>z<sub>i</sub>/τ</sup> (τ→0 greedy, τ&gt;1 flatter). <b>Top-k</b>: keep k most likely, renormalise. <b>Top-p (nucleus)</b>: smallest set with Σp≥p, renormalise. Repetition penalty (divide logit of seen tokens), n-gram block; structured/constrained decoding (grammar/JSON mask).</p>
+<p><b>SFT / instruction tuning</b>: CE on (prompt,response), loss on response tokens. <b>Adapters</b>: small bottleneck MLP inserted, 2dr params. <b>LoRA</b>: W=W<sub>0</sub>+(α/r)BA, B∈R<sup>d×r</sup>(init 0), A∈R<sup>r×k</sup>; trainable r(d+k) vs dk (d=k=4096,r=8: 65,536 vs 16.8M ≈0.4%); mergeable, no latency. Prefix/prompt tuning. <b>Quantization</b>: x<sub>q</sub>=round(x/s)+z, s=(max−min)/(2<sup>b</sup>−1); fp32→int8 = 4× smaller; QLoRA 4-bit. PTQ vs QAT.</p>
+<p><b>RLHF</b>: SFT → reward model (Bradley–Terry: P(y<sub>w</sub>≻y<sub>l</sub>)=σ(r<sub>w</sub>−r<sub>l</sub>), loss −logσ(r<sub>w</sub>−r<sub>l</sub>)) → PPO maximise E[r]−β KL(π‖π<sub>ref</sub>). <b>DPO</b>: L=−logσ(β[log π(y<sub>w</sub>)/π<sub>ref</sub>(y<sub>w</sub>) − log π(y<sub>l</sub>)/π<sub>ref</sub>(y<sub>l</sub>)]) — no reward model, no RL.</p>
+
+<h1>4. PROMPTING · RAG · AGENTS</h1>
+<p>Zero-shot (instruction only), few-shot (k examples in context = in-context learning), CoT, templates, structured output (JSON schema), decomposition. Prompt sensitivity (order/wording). <b>Prompt injection</b>: untrusted text with instructions (direct/indirect via retrieved docs/tools) → separate data from instructions, least privilege, human approval.</p>
+<p><b>RAG</b>: chunk docs (size/overlap) → embed (bi-encoder) → vector index (ANN: HNSW/IVF/FAISS) → retrieve top-k by cosine → rerank (cross-encoder) → build context → grounded generation + cite sources. <b>Bi-encoder</b>: encode q,d separately, s=cos(E(q),E(d)), precomputable, fast. <b>Cross-encoder</b>: encode [q;d] jointly, accurate, slow (rerank only). BM25 sparse vs dense; hybrid. Contrastive (InfoNCE) training: −log e<sup>s(q,d+)/τ</sup>/Σe<sup>s(q,d)/τ</sup>.</p>
+<p><b>Agents</b>: ReAct loop Thought→Action(tool call)→Observation→…→Answer. Function calling (JSON args by schema), planning, state/memory (short: context; long: vector store = retrieval-as-memory), workflow (fixed graph) vs autonomous; single vs multi-agent (orchestrator/workers). Safety: human-in-loop, access control, sandbox, audit logs. Failures: loops, hallucinated tools/args, error cascades, injection, goal drift.</p>
+
+<h1>NLP EVALUATION</h1>
+<p><b>BLEU</b>=BP·exp(Σ¼log p<sub>n</sub>), n=1..4, p<sub>n</sub>=clipped n-gram precision, BP=1 if c&gt;r else e<sup>1−r/c</sup> (translation). <b>ROUGE-N</b>=n-gram recall; ROUGE-L via LCS (F-measure) (summarisation). <b>BERTScore</b>: greedy cosine match of contextual embeddings (P,R,F). <b>Perplexity</b>=exp(−(1/T)Σlog p(x<sub>t</sub>|x<sub>&lt;t</sub>)) = e<sup>CE</sup>; uniform V ⇒ PPL=V; lower better. Retrieval: Recall@k, Precision@k, MRR=mean 1/rank<sub>first relevant</sub>, nDCG=DCG/IDCG, DCG=Σ rel<sub>i</sub>/log<sub>2</sub>(i+1), Hit@k. EM / token-F1 (QA).</p>
+<p>Factuality, faithfulness (supported by source), hallucination, robustness, <b>calibration</b> (ECE=Σ(|B<sub>m</sub>|/n)|acc−conf|), human eval, LLM-as-judge (position/verbosity/self bias), fairness, privacy (PII, memorisation), copyright, security.</p>
+
+<h1>5. GRAPH NEURAL NETWORKS</h1>
+<p>G=(V,E), A∈{0,1}<sup>n×n</sup> (symmetric undirected), X∈R<sup>n×d</sup>, degree D=diag(A1). Relabel nodes with permutation P: A→PAP<sup>⊤</sup>, X→PX. <b>Graph-level</b> f must be invariant f(PAP<sup>⊤</sup>,PX)=f(A,X); <b>node-level</b> equivariant F(PAP<sup>⊤</sup>,PX)=PF(A,X). Sum/mean/max aggregators are permutation-invariant.</p>
+<div class="box"><b>Message passing</b>: m<sub>v</sub>=AGG<sub>u∈N(v)</sub>ψ(h<sub>v</sub>,h<sub>u</sub>,e<sub>uv</sub>); h<sub>v</sub>′=φ(h<sub>v</sub>,m<sub>v</sub>). k layers ⇒ k-hop receptive field.<br>
+<b>GCN</b> (Kipf–Welling): H′=σ(D̃<sup>−½</sup>ÃD̃<sup>−½</sup>HW), Ã=A+I, D̃=deg(Ã); per node h<sub>v</sub>′=σ(Σ<sub>u∈N(v)∪v</sub> h<sub>u</sub>W/√(d̃<sub>u</sub>d̃<sub>v</sub>)). Params d<sub>in</sub>d<sub>out</sub> (shared, independent of n).<br>
+<b>GraphSAGE</b>: h<sub>v</sub>′=σ(W[h<sub>v</sub> ‖ AGG({h<sub>u</sub>})]) (mean/max/LSTM, sampled neighbours, inductive), then ℓ2-normalise.<br>
+<b>GAT</b>: e<sub>vu</sub>=LeakyReLU(a<sup>⊤</sup>[Wh<sub>v</sub>‖Wh<sub>u</sub>]), α<sub>vu</sub>=softmax<sub>u∈N(v)</sub>(e<sub>vu</sub>), h<sub>v</sub>′=σ(Σα<sub>vu</sub>Wh<sub>u</sub>); multi-head concat/avg.</div>
+<p><b>Over-smoothing</b>: many layers ⇒ repeated averaging ⇒ node features converge (to stationary/degree-scaled vector), indistinguishable. Fixes: few layers (2–3), residual/jumping knowledge, DropEdge, PairNorm. Over-squashing: info from exponential neighbourhoods squeezed into fixed vector.</p>
+<p>Tasks: node (classify papers in Cora citation graph), edge/link (recommendation, KG completion: score σ(h<sub>u</sub><sup>⊤</sup>h<sub>v</sub>)), graph (molecule property via readout = sum/mean pool). Social, molecular, citation, knowledge graphs. Transformer = GNN on complete graph.</p>
+
+<h1>EXAM CHECKLIST / TRAPS</h1>
+<ul>
+<li>Write <b>shapes</b> of every quantity; grads same shape as params.</li>
+<li>Forward: z → h → s/z<sup>(2)</sup> → p → L (box each). Backward: ∂L/∂ŷ, local derivs, then products; ReLU′(z≤0)=0.</li>
+<li>½MSE vs MSE factor 2; ln vs log<sub>10</sub> (use ln); softmax exact (fractions with e).</li>
+<li>GD: θ<sub>new</sub>=θ−η·grad (negative grad ⇒ param increases).</li>
+<li>Conv: no flip unless told; count positions = H<sub>out</sub>; zero-padded entries are 0.</li>
+<li>True/False: justify with a formula or counterexample.</li>
+<li>Equivariant (output moves) ≠ invariant (output same).</li>
+<li>AI-permitted exams: verify every AI step; "commutative ⊙" ≠ commuting modules.</li>
+</ul>
+</div>
+
+</body>
+</html>
